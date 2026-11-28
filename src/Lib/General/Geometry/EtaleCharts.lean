@@ -418,12 +418,8 @@ abbrev CommAlg.toAway (g : A) : CommAlgCat.of k A ⟶ CommAlgCat.of k (Localizat
 /-- A map `φ : A ⟶ B` factors through `toAway g`, the localization map `A ⟶ A[1/g]`, iff it sends
 `g` to a unit. -/
 lemma CommAlg.exists_toAway_comp_iff (g : A) (φ : A ⟶ B) :
-    (∃ χ : CommAlgCat.of k (Localization.Away g) ⟶ B, toAway g ≫ χ = φ) ↔ IsUnit (φ g) := by
-  constructor
-  · rintro ⟨χ, rfl⟩
-    exact (algebraMap_isUnit g).map χ.hom
-  · -- The factorization is the lift of `φ` to the localization.
-    exact fun h_unit ↦ ⟨ofHom (liftAlgHom _ h_unit), by aesop⟩
+    (∃ χ : CommAlgCat.of k (Localization.Away g) ⟶ B, toAway g ≫ χ = φ) ↔ IsUnit (φ g) :=
+  ⟨fun ⟨χ, e⟩ ↦ e ▸ (algebraMap_isUnit g).map χ.1, (⟨ofHom <| liftAlgHom _ ·, by aesop⟩)⟩
 
 lemma EtaleChart.point_mem_locus : a.point ∈ a.locus a.coordRing :=
   a.mem_locus_iff.2 ⟨𝟙 a.coordRing, X.map_id_apply a.coordRing a.point⟩
@@ -650,12 +646,7 @@ where g is inverted iff φ(g) is a unit. -/
 lemma EtaleChart.mem_locus_away (a : EtaleChart d X) (g : a.coordRing) {B : CommAlg k}
     (φ : a.coordRing ⟶ B) :
     X.map φ a.point ∈ (a.away g).locus B ↔ IsUnit (φ g) := by
-  calc X.map φ a.point ∈ (a.away g).locus B
-    _ ↔ ∃ χ : .of k (Localization.Away g) ⟶ B,
-        X.map χ (X.map (CommAlg.toAway g) a.point) = X.map φ a.point := (a.away g).mem_locus_iff
-    _ ↔ ∃ χ : .of k (Localization.Away g) ⟶ B, CommAlg.toAway g ≫ χ = φ :=
-      exists_congr fun χ ↦ by simp only [← X.map_comp_apply, (a.injective B).eq_iff]
-    _ ↔ IsUnit (φ g) := CommAlg.exists_toAway_comp_iff g φ
+  simp [← CommAlg.exists_toAway_comp_iff, ← (injective ..).eq_iff]; bound
 
 /-- Charts can be shrunk, for k Noetherian: if U ⊂ X is open, charts of dimension d cover the points
 of X in fields, and x ∈ U(A) with A a field, then x lies in the image of a chart of dimension d
@@ -696,18 +687,9 @@ and `b.locus` under the two projections. -/
 lemma range_pointMap_prod (a : EtaleChart d X) (b : EtaleChart n Y) :
     Subfunctor.range (pointMap (X.map tensorInl a.point, Y.map tensorInr b.point)) =
       a.locus.preimage (SemiCartesianMonoidalCategory.fst X Y) ⊓
-        b.locus.preimage (SemiCartesianMonoidalCategory.snd X Y) := by
-  apply le_antisymm
-  · -- A map out of `a.coordRing ⊗ b.coordRing` restricts to a map out of each factor.
-    rintro A _ ⟨⟨χ : CommAlgCat.of k (a.coordRing ⊗[k] b.coordRing) ⟶ A⟩, rfl⟩
-    exact ⟨a.locus.map χ (a.mem_locus_iff.2 ⟨tensorInl, rfl⟩),
-      b.locus.map χ (b.mem_locus_iff.2 ⟨tensorInr, rfl⟩)⟩
-  · -- Maps `φ`, `ψ` out of the factors come from one map `χ` out of the tensor product.
-    rintro A ⟨x, y⟩ ⟨hx : x ∈ a.locus A, hy : y ∈ b.locus A⟩
-    obtain ⟨φ, rfl⟩ := a.mem_locus_iff.1 hx
-    obtain ⟨ψ, rfl⟩ := b.mem_locus_iff.1 hy
-    obtain ⟨χ, rfl, rfl⟩ := (existsUnique_tensor_desc φ ψ).exists
-    exact ⟨.up χ, Prod.ext (X.map_comp_apply ..).symm (Y.map_comp_apply ..).symm⟩
+        b.locus.preimage (SemiCartesianMonoidalCategory.snd X Y) :=
+  le_antisymm (fun | _, _, ⟨_, rfl⟩ => ⟨a.locus.2 _ ⟨_, rfl⟩, b.locus.2 _ ⟨_, rfl⟩⟩)
+  (by rintro _ ⟨⟩ ⟨⟨⟨⟩, ⟨⟩⟩, ⟨⟩, ⟨⟩⟩; exact (existsUnique_tensor_desc ‹_› ‹_›).imp' .up (by aesop))
 
 /-- For k Noetherian and charts a of X and b of Y, the chart of X×Y on a.coordRing ⊗ b.coordRing,
 with coordinates x_i⊗1 and 1⊗y_j, where x and y are the coordinates of a and b. -/
@@ -826,11 +808,8 @@ omit [IsNoetherianRing k]
 /-- The Kähler differentials over k of the ring of a chart with d étale
 coordinates have a basis of d elements. -/
 lemma EtaleChart.nonempty_basis_kaehler (a : EtaleChart d X) :
-    Nonempty (Module.Basis (Fin d) a.coordRing Ω[a.coordRing⁄k]) := by
-  -- Differentials commute with formally étale base change from the polynomial ring.
-  have : FormallyEtale (MvPolynomial (Fin d) k) a.coordRing := a.etale.formallyEtale
-  exact ⟨(isBaseChange_of_formallyEtale k (MvPolynomial (Fin d) k) a.coordRing).basis
-    (mvPolynomialBasis k (Fin d))⟩
+    Nonempty (Module.Basis (Fin d) a.coordRing Ω[a.coordRing⁄k]) := have := a.etale.1
+  ⟨(isBaseChange_of_formallyEtale ..).basis (mvPolynomialBasis ..)⟩
 
 /-- Let a be a chart with ring R, point y and coordinates x_i. There is e ∈ R ⊗ R such that, for
 every map χ: R ⊗ R → C, the images of y in X(C) along r ↦ χ(r ⊗ 1) and r ↦ χ(1 ⊗ r)
