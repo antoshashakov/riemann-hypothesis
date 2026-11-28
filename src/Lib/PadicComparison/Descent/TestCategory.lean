@@ -384,18 +384,11 @@ def testPoints {R : CommRingCat} [Algebra R OC] :
 /-- If S is absolutely integrally closed, then for every unit x of S there is a homomorphism χ from
 ℚ to Sˣ with χ(1) = x, that is, a compatible system of roots of x. -/
 lemma exists_compatible_roots {S : Type} [CommRing S] [h : IsAbsIntegrallyClosed S]
-    (x : Additive Sˣ) : ∃ χ : ℚ →+ Additive Sˣ, χ 1 = x := by
-  -- Units of `S` have `k`-th roots, so `Sˣ` is a divisible group, that is, an injective `ℤ`-module.
-  have h_root {k : ℕ} (hk : k ≠ 0) (y : Additive Sˣ) : ∃ z : Additive Sˣ, k • z = y := by
-    have : NeZero k := ⟨hk⟩
-    obtain ⟨z, hz⟩ : ∃ z : S, z ^ k = (y.toMul : S) := IsAbsIntegrallyClosed.exists_pow_eq k _
-    exact ⟨.ofMul (.ofPow _ z hk hz), Units.ext hz⟩
-  let h_div_nat : DivisibleBy (Additive Sˣ) ℕ := divisibleByOfSMulRightSurj _ ℕ h_root
-  let h_div_int : DivisibleBy (Additive Sˣ) ℤ := AddGroup.divisibleByIntOfDivisibleByNat _
-  -- Extend `n ↦ n • x` from `ℤ` to `ℚ`.
-  obtain ⟨χ, hχ⟩ : ∃ χ : ℚ →+ Additive Sˣ, χ.comp (Int.castAddHom ℚ) = zmultiplesHom _ x :=
-    (Module.Baer.of_divisible _).extension_property_addMonoidHom _ Int.cast_injective _
-  exact ⟨χ, by simpa using DFunLike.congr_fun hχ 1⟩
+    (x : Additive Sˣ) : ∃ χ : ℚ →+ Additive Sˣ, χ 1 = x :=
+  have := @AddGroup.divisibleByIntOfDivisibleByNat _ _ (divisibleByOfSMulRightSurj (Additive _) _
+    fun k y ↦ (@h.exists_pow_eq _ _ _ ⟨k⟩ _).rec (⟨.ofPow _ · k ·, Units.ext ‹_›⟩))
+  ((Module.Baer.of_divisible _).extension_property_addMonoidHom (castAddHom ℚ)
+    Int.cast_injective (zmultiplesHom _ x)).imp (by simp [AddMonoidHom.ext_int_iff])
 
 end PadicTests
 
@@ -423,28 +416,10 @@ lemma exists_ringHom_of_locallyConstant :
     ∃ f : LocallyConstant (PrimeSpectrum S) M →+* S,
       ∀ (x : LocallyConstant (PrimeSpectrum S) M) (q : PrimeSpectrum S),
       algebraMap S (Localization.AtPrime q.asIdeal) (f x) =
-        algebraMap M (Localization.AtPrime q.asIdeal) (x q) := by
-  -- A locally constant `x` gives the section `q ↦ x q` of the structure sheaf, and global sections
-  -- come from `S`.
-  have h_sec (x : LocallyConstant (PrimeSpectrum S) M) :
-      ∃ s : S, ∀ q : PrimeSpectrum S, toPiLocalization S s q = algebraMap M _ (x q) := by
-    obtain ⟨s, hs⟩ := toOpenₗ_top_bijective.surjective
-      ⟨fun q ↦ algebraMap M (Localizations S q.val) (x q.val), fun q ↦ by
-        -- On the open fibre `U` of `x` through `q` the section is the fraction `x q / 1`.
-        let U : TopologicalSpace.Opens (PrimeSpectrum S) :=
-          ⟨x ⁻¹' {x q.val}, x.isLocallyConstant {x q.val}⟩
-        have hq : q.val ∈ U := rfl
-        refine ⟨U, hq, homOfLE le_top, algebraMap M S (x q.val), 1, fun q' ↦
-          ⟨(ne_top_iff_one _).mp q'.val.isPrime.ne_top, ?_⟩⟩
-        have h_fibre : x q'.val = x q.val := q'.property
-        rw [← h_fibre]
-        rfl⟩
-    exact ⟨s, fun q ↦ congrArg (fun σ ↦ σ.val ⟨q, trivial⟩) hs⟩
-  choose toFun hf using h_sec
-  -- Each ring map axiom is checked after the injective map `toPiLocalization S`, that is, in
-  -- every localisation, where it holds by `hf`.
-  refine ⟨{ toFun, map_one' := ?_, map_mul' := ?_, map_zero' := ?_, map_add' := ?_ }, hf⟩
-  all_goals simp [← (toPiLocalization_injective S).eq_iff, funext_iff, hf]
+        algebraMap M (Localization.AtPrime q.asIdeal) (x q) := let e := globalSectionsIso S
+  ⟨e.2.1.comp (.codRestrict (.pi ((algebraMap M (Localization _)).comp <| evalRingHom ·.1))
+  (sectionsSubalgebra ..) fun x ↦ (⟨⟨_, x.2 {x ·.1}⟩, rfl, default, _, 1, (⟨_, congrArg (algebraMap
+  ..) ·.2⟩)⟩)), fun _ q ↦ congrArg (·.1 ⟨q, ⟨⟩⟩) (e.inv_hom_id_apply _)⟩
 
 /-- Let f : S → S' be a ring map such that any two elements of S' become comparable for divisibility
 after the partition given by f(e), for an idempotent e of S (`New.Variety.IsComparableRing`). Then
@@ -592,11 +567,8 @@ lemma IsReductionMod.bijective_rTensor (h_red : IsReductionMod m f) (h_kills : �
 they agree on pure tensors. -/
 lemma tmul_ext {P F : Type*} [AddCommGroup P] [FunLike F (M ⊗[S] L) P]
     [AddMonoidHomClass F (M ⊗[S] L) P] {f g : F}
-    (h_tmul : ∀ (m : M) (x : L), f (m ⊗ₜ x) = g (m ⊗ₜ x)) : f = g := by
-  refine DFunLike.ext f g fun y ↦ ?_
-  induction y with
-  | tmul m x => exact h_tmul m x
-  | add y z hy hz => rw [map_add, map_add, hy, hz]
+    (h_tmul : ∀ (m : M) (x : L), f (m ⊗ₜ x) = g (m ⊗ₜ x)) : f = g :=
+  DFunLike.ext _ _ (by induction · with simp_all)
 
 /-- Over a Bézout domain, a torsion-free module is flat. -/
 instance [IsDomain S] [IsBezout S] [IsTorsionFree S L] : Flat S L := by
