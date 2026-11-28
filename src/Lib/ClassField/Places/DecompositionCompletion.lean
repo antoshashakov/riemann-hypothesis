@@ -438,24 +438,13 @@ variable [Ring R] [Module R M]
 scalars a(g) in the ring R. If x vanishes at (γg)⁻¹(gγ), then (a(γ) − 1)x(g) = (a(g) − 1)x(γ). -/
 lemma sah (c : ∀ g k : G, x (g * k) = x g + a g • x k) (γ g : G)
     (h_zero : x ((γ * g)⁻¹ * (g * γ)) = 0) : (a γ - 1) • x g = (a g - 1) • x γ := by
-  -- The hypothesis gives `x (g * γ) = x (γ * g)`; expand both sides by the cocycle rule.
-  have h_comm : x (g * γ) = x (γ * g) := by
-    rw [← mul_inv_cancel_left (γ * g) (g * γ), c, h_zero, smul_zero, add_zero]
-  have h_expand : x g + a g • x γ = x γ + a γ • x g := by rw [← c g γ, ← c γ g, h_comm]
-  rw [sub_smul, sub_smul, one_smul, one_smul, sub_eq_sub_iff_add_eq_add]
-  simpa only [add_comm] using h_expand.symm
+  grind [mul_inv_cancel_left, smul_zero, sub_smul, one_smul]
 
 /-- Let x : G → M satisfy the cocycle relation c : x(gk) = x(g) + a(g)x(k), with scalars a(g) in
 the ring R. If a(g) fixes x(γ⁻¹), then x(γgγ⁻¹) = a(γ)x(g). -/
 lemma cocycle_conj_eq_smul (c : ∀ g k : G, x (g * k) = x g + a g • x k) {g γ : G}
     (h_fix : a g • x γ⁻¹ = x γ⁻¹) : x (γ * g * γ⁻¹) = a γ • x g := by
-  -- Expand `x (γ * (g * γ⁻¹))` by the cocycle relation twice; `a g` fixes `x γ⁻¹`.
-  have h_expand : x (γ * g * γ⁻¹) = x γ + a γ • x g + a γ • x γ⁻¹ := by
-    rw [mul_assoc, c γ (g * γ⁻¹), c g γ⁻¹, h_fix, smul_add, add_assoc]
-  -- `x γ + a γ • x γ⁻¹ = x (γ * γ⁻¹) = x 1`, which vanishes.
-  have h_one : x γ + a γ • x γ⁻¹ = 0 := by
-    grind [smul_add, mul_assoc, mul_inv_cancel, c 1 g, c 1 γ⁻¹, c γ γ⁻¹]
-  rw [h_expand, add_right_comm, h_one, zero_add]
+  grind [smul_add, mul_assoc, mul_inv_cancel, c 1 g, c 1 γ⁻¹]
 
 namespace IsPlaceOver
 
@@ -651,26 +640,11 @@ lemma ordRat_ofBase (h : IsPlaceOver A v) (x : Kˣ) :
 /-- Let A lie over v. For g ∈ Γ and x ∈ Ωˣ, the order (normalised on K) of gx (`unitsRep g x`) at
 the place gA equals the order of x at A. -/
 lemma ordRat_smul (h : IsPlaceOver A v) (g : Γ) (x : DiscreteUnits Ω) :
-    ordRat K (g • A) (unitsRep g x) = ordRat K A x := by
-  -- Compare both sides with each rational `q`: the inequality `q ≤ ord x` says that
-  -- `y = x ^ q.den / π ^ q.num` has nonnegative order, for a uniformiser `π` of `K`.
-  obtain ⟨π, hπ, -⟩ := h.exists_uniformiser Γ
-  refine eq_of_forall_le_iff fun q ↦ ?_
-  let y : DiscreteUnits Ω := q.den • x - q.num • ofBase Γ Ω (.ofMul π)
-  -- By `ordRat_nonneg_iff` this is integrality, and `g y ∈ g • A` exactly when `y ∈ A`.
-  have h_int : 0 ≤ ordRat K (g • A) (unitsRep g y) ↔ 0 ≤ ordRat K A y := by
-    rw [(h.smul g).ordRat_nonneg_iff, h.ordRat_nonneg_iff]
-    exact A.smul_mem_pointwise_smul_iff
-  -- Expand: `g` fixes `π`, which has order `1` at `A` and at `g • A`; then cancel `q.den`.
-  have h_fix_π : unitsRep g (ofBase Γ Ω (.ofMul π) : DiscreteUnits Ω) = ofBase Γ Ω (.ofMul π) :=
-    (ofBase Γ Ω (.ofMul π)).property g
-  have h_ord_y : ordRat K A y = q.den * ordRat K A x - q.num := by simp [y, h.ordRat_ofBase, hπ]
-  have h_ord_gy :
-      ordRat K (g • A) (unitsRep g y) = q.den * ordRat K (g • A) (unitsRep g x) - q.num := by
-    simp [y, h_fix_π, (h.smul g).ordRat_ofBase, hπ]
-  rw [h_ord_gy, h_ord_y] at h_int
-  -- Cancel `q.den > 0`: `q ≤ t` exactly when `0 ≤ q.den * t - q.num`.
-  simpa [pos, ← den_mul_eq_num] using h_int
+    ordRat K (g • A) (unitsRep g x) = ordRat K A x :=
+  (h.exists_uniformiser Γ).rec fun π _ ↦ eq_of_forall_le_iff
+  fun q ↦ by simpa [(ofBase Γ Ω _).2 g, ordRat_ofBase (v := v), smul, *, pos, ← den_mul_eq_num]
+  using ((h.smul g).ordRat_nonneg_iff (unitsRep g _)).trans (.trans A.smul_mem_pointwise_smul_iff
+  (h.ordRat_nonneg_iff (q.den • x - q.num • ofBase Γ Ω (.ofMul π))).symm)
 
 /-- Let A lie over v. If x in Ωˣ is fixed by every element of the inertia group of A, then the
 order of x at A, normalised on K, is an integer. -/
