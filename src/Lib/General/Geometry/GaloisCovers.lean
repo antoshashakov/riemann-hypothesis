@@ -390,19 +390,11 @@ lemma ReducedClosure.exists_lift (C : ReducedClosure F) {J' : Type} [Finite J'] 
     (σ : A → A) (f : (j : J) → (C'.scheme ⟶ Z j))
     (h : ∀ (a : A) (j : J), C'.point a ≫ f j = F j (σ a)) :
     ∃ g : C'.scheme ⟶ C.scheme,
-      (∀ j : J, g ≫ C.proj j = f j) ∧ ∀ a : A, C'.point a ≫ g = C.point (σ a) := by
-  -- The map `Pi.lift f` sends the dense points of the reduced scheme `C'.scheme` into the closed
-  -- subscheme `C.scheme`, so it factors through it.
-  have h_pt (a : A) : C.point (σ a) ≫ C.incl = C'.point a ≫ Pi.lift f :=
-    (C.point_incl (σ a)).trans (Pi.hom_ext _ _ fun j ↦ by simp [h])
-  obtain ⟨g, hg⟩ := exists_lift_of_dense_preimage C.incl.left (Pi.lift f).left <|
-    C'.isSeparatingFamily.2.mono <| range_subset_iff.2 fun a ↦
-      ⟨(C.point (σ a)).left (IsLocalRing.closedPoint ℂ),
-        congrArg (fun y ↦ y.left (IsLocalRing.closedPoint ℂ)) (h_pt a)⟩
-  let g' : C'.scheme ⟶ C.scheme := homMk g (by simpa using hg =≫ hom _)
-  have h_incl : g' ≫ C.incl = Pi.lift f := ext hg
-  have h_proj (j : J) : g' ≫ C.proj j = f j := by simp [proj, reassoc_of% h_incl]
-  exact ⟨g', h_proj, fun a ↦ C.hom_ext fun j ↦ by simp [h_proj, h]⟩
+      (∀ j : J, g ≫ C.proj j = f j) ∧ ∀ a : A, C'.point a ≫ g = C.point (σ a) :=
+  have ⟨g, e⟩ := exists_lift_of_dense_preimage _ (lift f).1 (C'.isSeparatingFamily.2.mono
+    (forall_mem_range.2 fun a ↦ ⟨_, congr($((C.4 (σ a)).trans (by aesop : _ = _ ≫ _)).1 _)⟩))
+  have G j : homMk g (by simpa using e =≫ hom _) ≫ _ = _ := lift_comp_π f _ ▸ ext (e =≫ _)
+  ⟨_, G, fun _ ↦ C.hom_ext (by simp [*])⟩
 
 /-- Chase–Harrison–Rosenberg. Let `B` be a finite `A`-algebra with `A → B` injective and `G` a
 finite group. Assume: (a) `σ` is a right action of `G` on `B` by `A`-algebra maps, that is
