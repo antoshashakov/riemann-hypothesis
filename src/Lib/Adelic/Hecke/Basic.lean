@@ -92,9 +92,7 @@ lemma mem_levelSpace {χ : K →* A} {v : W} : v ∈ levelSpace π K χ ↔ ∀ 
 `a v` satisfies the same equations: it lies in the level space of `(K, χ)`. -/
 lemma map_mem_levelSpace_of_commute {χ : K →* A} {v : W} {a : W →ₗ[A] W}
     (hv : v ∈ levelSpace π K χ) (h_comm : ∀ k : K, Commute (π k) a) :
-    a v ∈ levelSpace π K χ := by
-  intro k
-  rw [show π k (a v) = a (π k v) from LinearMap.congr_fun (h_comm k).eq v, hv k, map_smul]
+    a v ∈ levelSpace π K χ := by simp_all [commute_iff_eq, DFunLike.ext_iff]
 
 @[simp]
 lemma mem_classAut {g γ : G} : γ ∈ classAut Γ K g ↔ γ ∈ Γ ∧ g⁻¹ * γ * g ∈ K := by simp [classAut]
@@ -106,10 +104,7 @@ lemma exists_eq_map_mul_rep_mul (e : Δ →* G) (K : Subgroup G)
     (hr : ∀ c : DoubleCoset.Quotient (e.range : Set G) (K : Set G),
       DoubleCoset.mk e.range K (r c) = c) (g : G) :
     ∃ (c : DoubleCoset.Quotient (e.range : Set G) (K : Set G)) (γ : Δ), ∃ k : K,
-      g = e γ * r c * k := by
-  -- `g` and the representative of its class lie in the same double coset
-  obtain ⟨_, ⟨γ, rfl⟩, k, hk, hg⟩ := DoubleCoset.eq.1 (hr ⟦g⟧)
-  exact ⟨⟦g⟧, γ, ⟨k, hk⟩, hg⟩
+      g = e γ * r c * k := ⟨_, by simpa using (eq ..).1 (hr _)⟩
 
 /-- Let e : Δ → G be a homomorphism and r a system of representatives of e(Δ)\G/K, and let Δ act
 freely at the point r(d)K of G/K. Then e(γ) r(d)K = r(c)K only for c = d and γ = 1. -/
@@ -119,12 +114,8 @@ lemma eq_and_eq_one_of_doubleCoset_rep {e : Δ →* G}
       DoubleCoset.mk e.range K (r c) = c)
     {c d : DoubleCoset.Quotient (e.range : Set G) (K : Set G)}
     (h_free : ∀ γ : Δ, (r d)⁻¹ * e γ * r d ∈ K → γ = 1) (γ : Δ) (hγ : (r c)⁻¹ * e γ * r d ∈ K) :
-    c = d ∧ γ = 1 := by
-  -- `r c` lies in the double coset of `r d`, so `c = d`; then freeness gives `γ = 1`.
-  have h_same : mk e.range K (r d) = mk e.range K (r c) :=
-    DoubleCoset.eq.2 ⟨e γ, ⟨γ, rfl⟩, _, inv_mem hγ, by group⟩
-  obtain rfl : c = d := by rw [← hr c, ← h_same, hr d]
-  exact ⟨rfl, h_free γ hγ⟩
+    c = d ∧ γ = 1 := by grind [
+    (@DoubleCoset.eq _ _ e.range K (r d) (r c)).2 ⟨_, ⟨γ, rfl⟩, _, inv_mem hγ, by group⟩]
 
 /-- The class sum of f: the sum over the double cosets c in Γ\G/K of f(g_c)/#(Γ ∩ g_c K g_c⁻¹), g_c
 a chosen representative. For f left invariant under Γ and right invariant under K the choice of
@@ -309,19 +300,8 @@ lemma heckeFun_eq_sum_pullback {J : Subgroup G'} (hf : ∀ (g : G) (k : K), f (g
     (h_inj : ∀ a b : G', (θ a)⁻¹ * θ b ∈ K ↔ a⁻¹ * b ∈ J)
     (hs : ∀ q : G' ⧸ J, q ∉ s → f (θ q.out) = 0) :
     HasFiniteCosets K f ∧ heckeFun π K f v = ∑ q ∈ s, f (θ q.out) • π (θ q.out) v := by
-  have h_coset (a b : G') : (θ a : G ⧸ K) = θ b ↔ (a : G' ⧸ J) = b := by
-    simp [QuotientGroup.eq, h_inj]
-  have h_injOn : InjOn (fun q : G' ⧸ J ↦ (θ q.out : G ⧸ K)) (SetLike.coe s) := by
-    simp [InjOn, h_coset]
-  refine heckeFun_eq_sum hf hv h_injOn fun g hg ↦ ?_
-  obtain ⟨x, hx⟩ := hθ g hg
-  have h_out : (θ (x : G' ⧸ J).out : G ⧸ K) = g := by simp [← hx, h_coset]
-  refine ⟨x, ?_, h_out⟩
-  by_contra h_not
-  -- `θ x.out = g * k` with `k ∈ K`, so `f g = f (θ x.out)`, which `hs` would make `0`
-  have h_mem : g⁻¹ * θ (x : G' ⧸ J).out ∈ K := QuotientGroup.eq.1 h_out.symm
-  apply hg
-  rw [← hf g ⟨_, h_mem⟩, mul_inv_cancel_left, hs _ h_not]
+  apply heckeFun_eq_sum hf <;> simp_all [← QuotientGroup.eq, exists_mk]; peel hθ
+  grind [@QuotientGroup.eq _ _ K, mul_inv_cancel_left, Quotient.out_eq]
 
 /-- Let the homomorphism a : G' → G be surjective with a⁻¹(K) = J. Let f(gk) = f(g) and π(k)v = v
 for k ∈ K, and let F = f∘a be nonzero on finitely many cosets gJ. If ρ(g)v = π(a(g))v for all g,
