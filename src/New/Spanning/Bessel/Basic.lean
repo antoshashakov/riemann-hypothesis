@@ -97,14 +97,7 @@ lemma frameVector_eq_sum (hs : s ∈ besselU) :
 /-- The vector `frameVector y a` = y⁻¹ f_a, where f_a is the `a`-th vector of the frame (e₁, …, e_ϱ,
 z), is not longer than the operator norm of `y`. -/
 lemma norm_frameVector_le : ‖frameVector y a‖ ≤ ‖y.val.val‖ := by
-  -- `y⁻¹` applied to a unit vector has norm at most `‖y⁻¹‖`, and `‖y⁻¹‖ = ‖y‖` in the unitary group
-  -- (`U.norm_inv`).
-  have h_col : frameVector y a = WithLp.toLp 2
-      (y⁻¹.val.val *ᵥ EuclideanSpace.single (𝔰.besselFrame a) (1 : ℂ)) := by
-    ext i
-    simp [frameVector]
-  rw [← U.norm_inv, h_col]
-  exact (l2_opNorm_mulVec _ _).trans (by simp)
+  simpa [↓U.norm_inv, frameVector] using! y⁻¹.1.1.l2_opNorm_mulVec (.single _ 1)
 
 /-- The norm of the `i`-th entry of `s` applied to `∑ c a • Pi.single (𝔰.besselFrame (e a)) 1` is at
 most `‖s * y‖` times the norm of `∑ c a • frameVector y (e a)`. -/
@@ -224,10 +217,7 @@ theorem norm_add_one_le_of_mem_frameBox (h_box : y ∈ frameBox M) (hM_one : 1 �
 /-- Cauchy–Schwarz for the form `h` with matrix `J₁`: `|h(v, w)| ≤ ‖v‖ * ‖w‖`. -/
 lemma norm_inner_J₁_le {v w : EuclideanSpace ℂ 𝔰.BesselIndex} :
     ‖⟪v, toEuclideanLin 𝔰.J₁ w⟫_ℂ‖ ≤ ‖v‖ * ‖w‖ := by
-  -- The operator norm of `𝔰.J₁` is one.
-  grw [norm_inner_le_norm]
-  gcongr
-  simpa [toLpLin_apply] using 𝔰.J₁.l2_opNorm_mulVec w
+  grw [norm_inner_le_norm, ← one_mul ‖w‖, ← norm_J₁, ← l2_opNorm_mulVec]; rfl
 
 /-- Let h(v, w) = ⟪v, J₁ w⟫ be the hermitian form with Gram matrix `𝔰.J₁`, `𝔰.G₁` its unitary group
 and f_a the `a`-th vector of the frame (e₁, …, e_ϱ, z); `frameVector y a` is y⁻¹ f_a. For `γ` and
