@@ -208,15 +208,9 @@ lemma root_pow_card_pow_eq_self_iff {P : k[X]} (hP : Irreducible P) {x : K} (hx 
 `x^(q^a) = x^(q^b)` iff `a ≡ b` modulo the degree of `P`. -/
 lemma root_pow_card_pow_eq_iff_modEq {P : k[X]} (hP : Irreducible P) {x : K} (hx : aeval x P = 0)
     {a b : ℕ} : x ^ Nat.card k ^ a = x ^ Nat.card k ^ b ↔ a ≡ b [MOD P.natDegree] := by
-  -- Frobenius is injective, so cancel it on both sides until one exponent is `0`; then this is
-  -- `root_pow_card_pow_eq_self_iff`.
-  have h_inj {u v : K} : u ^ Nat.card k = v ^ Nat.card k ↔ u = v := by
-    simpa [coe_frobeniusAlgHom] using (frobeniusAlgHom k K).injective.eq_iff (a := u) (b := v)
-  induction a, b using Nat.recDiagAux with
-  | zero_left n =>
-    simpa [eq_comm, modEq_iff_dvd' n.zero_le] using root_pow_card_pow_eq_self_iff hP hx
-  | zero_right m => simpa [modEq_zero_iff_dvd] using root_pow_card_pow_eq_self_iff hP hx
-  | succ_succ m n ih => simp only [pow_succ, pow_mul, h_inj, ih, ModEq.add_iff_right (.refl 1)]
+  have := @(frobeniusAlgHom k K).injective.eq_iff
+  induction a, b using Nat.recDiagAux <;> simp_all [pow_succ, pow_mul, eq_comm, modEq_iff_dvd',
+    ← root_pow_card_pow_eq_self_iff hP hx, modEq_zero_iff_dvd]
 
 /-- Let `P` be irreducible of degree `d` over a finite field with `q` elements and `x` a root of `P`
 in `K`. The roots of `P` in `K`, with multiplicity, are `x, x^q, …, x^(q^(d-1))`. -/
