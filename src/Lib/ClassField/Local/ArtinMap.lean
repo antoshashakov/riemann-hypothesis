@@ -768,11 +768,8 @@ the local symbol of `x`. -/
 lemma abelianLift_artinAt (χ : ↥(QZChar Γ))
     (x : (IsDedekindDomain.HeightOneSpectrum.adicCompletion K w)ˣ) :
     abelianLift χ (New.artinAt Γ w x) =
-      abelianLift (QZChar.comap (subgroupIncl (decompGroup Γ A)) χ) (localArtin Γ A w x) := by
-  obtain ⟨g, hg⟩ := Quot.exists_rep (localArtin Γ A w x)
-  rw [h.artinAt_eq_of_localArtin_eq hg.symm, ← hg]
-  -- Both sides are `χ g`.
-  rfl
+      abelianLift (QZChar.comap (subgroupIncl (decompGroup Γ A)) χ) (localArtin Γ A w x) :=
+  (Quot.exists_rep _).rec fun _ e ↦ (h.artinAt_eq_of_localArtin_eq e.symm).substr (e ▸ rfl)
 
 /-- Let `A` lie over `w`, `χ` a character of `Γ` and `x` in `K^×`. The class (`classOfInvariant` of
 the decomposition field) with invariant the value of `χ` at `New.artinAt Γ w x` is minus the
@@ -782,12 +779,9 @@ lemma abelianLift_artinAt_principal (χ : ↥(QZChar Γ)) (x : Kˣ) :
     classOfInvariant (decompGroup Γ A) (fixedFieldOf (decompGroup Γ A)) A
         (abelianLift χ (New.artinAt Γ w (ideleAt w (principalIdele x)))).toAdd =
       -(unitsModule Γ).resH2 (decompGroup Γ A)
-        (cyclicClass (unitsModule Γ).ρ χ (DiscreteUnits.ofBase Γ Ω (Additive.ofMul x))) := by
-  obtain ⟨p, hp_prime, alg, j, ⟨emb⟩⟩ := h.exists_isCompletionEmb Γ
-  rw [h.abelianLift_artinAt]
-  -- The formula over the decomposition field, for the restriction of `χ`; restricting `(χ, x)` is
-  -- the same as pairing the restricted character with `x`.
-  exact (h.isLocalArtin_localArtin emb).right (QZChar.comap (subgroupIncl (decompGroup Γ A)) χ) x
+        (cyclicClass (unitsModule Γ).ρ χ (DiscreteUnits.ofBase Γ Ω (Additive.ofMul x))) :=
+  (h.exists_isCompletionEmb Γ).rec fun _ ⟨_, _, _, ⟨F⟩⟩ ↦
+  h.abelianLift_artinAt χ _ ▸ (h.isLocalArtin_localArtin F).2 ..
 
 /-- Let `A` lie over `w`, `χ` a character of `Γ` and `x` in `K^×`. Then `χ` kills
 `New.artinAt Γ w x` if and only if the global class `(χ, x) = δχ ∪ x` restricts to zero on the
