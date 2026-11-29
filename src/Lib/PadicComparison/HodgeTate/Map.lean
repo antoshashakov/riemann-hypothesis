@@ -672,18 +672,6 @@ lemma PairRestrictBijective.injective_restrictToPairs {N : CommAlg k ⥤ AddComm
     Function.Injective (restrictToPairs (p := p) (k := k) (N := N) (n := n)) :=
   (DirectSum.of_injective n).comp (hN n).injective
 
-/-- The class `contractionPow h` is homogeneous of degree `h`: it is the image under `DirectSum.of`
-of a class of degree `h`. -/
-lemma HodgeTatePair.exists_contractionPow_eq_directSum_of (h : ℕ) :
-    ∃ y : H formCoeff scalarCoeff h, contractionPow (p := p) (k := k) h = DirectSum.of _ h y := by
-  induction h with
-  | zero => exact ⟨_, rfl⟩
-  | succ h ih =>
-    obtain ⟨y, hy⟩ := ih
-    refine ⟨contractionCocycle.shortExact_extension.extClass.comp y (add_comm 1 h), ?_⟩
-    erw [contractionPow, hy, comp_of _ _ (add_comm 1 h)]
-    rfl
-
 /-- If restriction along B_{S,M} → T = S[1/p] is bijective on the cohomology of N
 (`New.Variety.PairRestrictBijective`), then for `x : HodgeH N q` the class `hodgeTateMap h x` is the
 restriction (`New.Variety.restrictToPairs`) of a class of degree q + h on p-adic tests. -/
