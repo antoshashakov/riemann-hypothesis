@@ -253,12 +253,9 @@ lemma abs_norm_eq_prod_norm_sq (x : E) :
 over the infinite places `v` is at least one; `Φ v` is the chosen embedding at `v`. -/
 lemma one_le_prod_norm_Φ {y : E} (hy_int : IsIntegral ℤ y) (hy : y ≠ 0) :
     1 ≤ ∏ v : InfinitePlace E, ‖Φ v y‖ := by
-  -- the square of the product is the absolute value of the norm, a nonzero integer
-  obtain ⟨z, rfl⟩ : ∃ z : 𝓞 E, (z : E) = y := ⟨⟨y, hy_int⟩, rfl⟩
-  have h_norm : (1 : ℝ) ≤ |(Algebra.norm ℚ (z : E) : ℝ)| := by
-    rw [← coe_norm_int]
-    exact_mod_cast one_le_abs (norm_ne_zero_iff.2 (by simpa using hy))
-  rwa [abs_norm_eq_prod_norm_sq, prod_pow, one_le_sq_iff₀ (by positivity)] at h_norm
+  erw [← one_le_sq_iff₀ (by positivity), ← prod_pow, ← abs_norm_eq_prod_norm_sq,
+    ← coe_norm_int ⟨y, hy_int⟩]
+  exact_mod_cast one_le_abs (norm_ne_zero_iff.2 (hy ∘ eq_iff.2))
 
 /-- For `E` totally complex, the trace of `x` is `∑ w, 2 Re (Φ w x)` over the infinite places `w`,
 where `Φ w` is the chosen embedding at `w`. -/
