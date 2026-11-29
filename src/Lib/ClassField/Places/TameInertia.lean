@@ -65,21 +65,14 @@ namespace Cohomology
 /-- For `s` in inertia and a unit `w` of `A`, `s • w / w ≡ 1` modulo the maximal ideal. -/
 lemma valuation_smul_div_sub_one_lt_one (hs : s ∈ inertiaGroup Γ A) {w : Ω} (hw : A w = 1) :
     A (s • w / w - 1) < 1 := by
-  have hw_ne : w ≠ 0 := by aesop
-  obtain ⟨-, h_frob⟩ := hs
-  simpa [div_sub_one hw_ne, hw] using h_frob w
+  simpa [*, div_sub_one, ← A.valuation.zero_iff] using hs.2 w
 
 /-- Let `s` lie in the inertia group of `A` and let `n` be a unit of `A`. If `w ^ n = u` is a unit
 of `A` fixed by `s`, then `s` fixes `w`. -/
 lemma inertia_fixes_root_of_unit (hs : s ∈ inertiaGroup Γ A) {n : ℕ} (hn : A.valuation n = 1)
     {w u : Ω} (hw : w ^ n = u) (hu : A.valuation u = 1) (h_fix : s • u = u) :
-    s • w = w := by
-  -- `s • w / w` is an `n`-th root of unity congruent to `1`, and `n` is a unit, so it is `1`.
-  subst hw
-  have w_unit : A.valuation w = 1 := by simpa [show n ≠ 0 by aesop] using hu
-  have root : (s • w / w) ^ n = 1 := by simp [div_pow, ← smul_pow', h_fix, show w ≠ 0 by aesop]
-  exact eq_of_div_eq_one
-    (eq_of_val_sub_lt_one hn root (one_pow n) (valuation_smul_div_sub_one_lt_one hs w_unit))
+    s • w = w := eq_of_div_eq_one (by apply eq_of_val_sub_lt_one hn <;> aesop (add simp [div_pow,
+  valuation_smul_div_sub_one_lt_one]))
 
 /-- If `n` is a unit of `A` and `y ^ n = π`, then `y ≠ 0` and `n ≠ 0`. -/
 lemma ne_zero_of_tame_root {n : ℕ} (hn : A.valuation n = 1) {y : Ω}
