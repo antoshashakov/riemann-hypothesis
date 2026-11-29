@@ -107,20 +107,12 @@ theorem derivation_prod_det (D : Derivation ℂ (MvPolynomial R ℂ) (MvPolynomi
     (N M : (t : L) → Matrix (I t) (I t) (MvPolynomial R ℂ))
     (h_col : ∀ (t : L) (i k : I t), D (M t k i) = ∑ j : I t, N t i j • M t k j) :
     D (∏ t : L, det (M t)) = (∑ t : L, ∑ i : I t, N t i i) * ∏ t : L, det (M t) := by
-  -- Each determinant is an eigenvector of `D` with eigenvalue the trace of `N t`; by the Leibniz
-  -- rule the eigenvalues add up on the product.
-  have h_det {t : L} : D (M t).det = ∑ i : I t, N t i i • (M t).det := by
-    -- Expanding the determinant, `D` acts on one column at a time; replacing column `i` by a
-    -- combination of the columns scales the determinant by `N t i i`.
-    calc D (M t).det = ∑ i, ((M t).updateCol i fun k : I t ↦ ∑ j : I t, N t i j • M t k j).det := by
-          simp +contextual [det_apply', updateCol, update_apply, mul_sum, derivation_apply_prod,
-            h_col, sum_comm (α := I t)]
-      _ = ∑ i : I t, N t i i • (M t).det := by simp only [det_updateCol_sum]
-  induction (univ : Finset L) using cons_induction with
-  | empty => simp
-  | cons t s ht ih =>
-    simp only [prod_cons, D.leibniz, ih, h_det, sum_cons, _root_.smul_eq_mul, ← sum_mul]
-    ring
+  have {t} : D (M t).det = ∑ i, N t i i • (M t).det := by
+    have {s f} : D (s.prod f) = ∑ i ∈ s, s.prod (update f (i : I t) (D (f i))) := by
+      induction s using cons_induction <;> simp_all [mul_sum, prod_update_of_notMem]
+      grind [sum_congr]
+    simp_all [det_apply', updateCol, ↓← det_updateCol_sum, update_apply, mul_sum, @sum_comm (I t)]
+  induction @univ L _ using cons_induction <;> simp_all [← sum_mul]; ring
 
 variable [DecidableEq R]
 
