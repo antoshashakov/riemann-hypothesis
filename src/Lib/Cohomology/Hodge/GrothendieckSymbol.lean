@@ -175,12 +175,8 @@ has dot product 1 with the A-part of v. Here A ⊕ M is the square-zero extensio
 lemma exists_jouanolouRel_of_unimodular (c : HodgeTest k)
     (v : (HodgeTest.sqZeroExt ⋙ affineSpace k d).obj c)
     (h : v ∈ ((unimodular : Subfunctor (affineSpace k d)).whisker HodgeTest.sqZeroExt).obj c) :
-    ∃ l, (v, l) ∈ (jouanolouRel (𝟙 (HodgeTest.sqZeroExt ⋙ affineSpace k d))).obj c := by
-  -- The A-parts of the entries of `v` generate the unit ideal, so `1` is a combination of them.
-  have h_top : span (Set.range (TrivSqZeroExt.fst ∘ v.down)) = ⊤ := unimodular.map c.baseProj h
-  obtain ⟨l, hl⟩ : ∃ l : Fin d → c.baseAlg, ∑ i, l i • (TrivSqZeroExt.fst ∘ v.down) i = 1 :=
-    mem_span_range_iff_exists_fun.mp (h_top.ge trivial)
-  exact ⟨⟨l⟩, hl⟩
+    ∃ l, (v, l) ∈ (jouanolouRel (𝟙 (HodgeTest.sqZeroExt ⋙ affineSpace k d))).obj c :=
+  «exists».2 (mem_span_range_iff_exists_fun.1 ((unimodular.map c.baseProj h).ge ⟨⟩))
 
 variable {R : Subfunctor (V ⊗ CategoryTheory.Functor.mk (·.baseAlg) (·.fst) ⋙ affineSpace k d)}
   (ω : freeAb.obj V ⟶ hodgeCoeff) {c : HodgeTest k}
