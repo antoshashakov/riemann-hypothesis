@@ -93,9 +93,7 @@ lemma HasLeadingTerm.coeff_eq {F : MvPolynomial ℕ R} (hF : HasLeadingTerm F γ
 lemma HasLeadingTerm.mul {F F' : MvPolynomial ℕ R} {γ' : ℕ →₀ ℕ} {a' : R}
     (hF : HasLeadingTerm F γ a) (hF' : HasLeadingTerm F' γ' a') :
     HasLeadingTerm (F * F') (γ + γ') (a * a') := by
-  constructor
-  · grw [degree_mul_le, map_add, map_add, hF.degree_le, hF'.degree_le]
-  · rw [coeff_mul_of_add_of_degree_le hF.degree_le hF'.degree_le, hF.coeff_eq, hF'.coeff_eq]
+    grind [degree_mul_le, coeff_mul_of_add_of_degree_le]
 
 lemma HasLeadingTerm.of_monomial : HasLeadingTerm (monomial γ a) γ a :=
   ⟨degree_monomial_le a, by simp⟩
