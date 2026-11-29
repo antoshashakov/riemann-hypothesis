@@ -97,14 +97,9 @@ instance : HasFlatValues (tateModule g) where
 
 /-- Along a functor g to tests over A, the Kummer sequence 0 → 𝕋 → Hom(ℚ, G_m) → G_m → 0, with
 last map evaluation at 1, is short exact. -/
-lemma shortExact_kummerSeq : (kummerSeq g).ShortExact := by
-  -- Evaluation at 1 is onto: g(c) is absolutely integrally closed, so every unit has a compatible
-  -- system of roots.
-  refine kerComplex_shortExact fun (c : C) (y : (ringOf g ⋙ Gm).obj c) ↦ ?_
-  obtain ⟨χ, hχ⟩ :=
-    exists_compatible_roots (h := (g c).property.toIsAbsIntegrallyClosed) (.ofMul y.down)
-  let up : Additive ((ringOf g).obj c)ˣ →+ (ringOf g ⋙ Gm).obj c := .mk' ULift.up fun _ _ ↦ rfl
-  exact ⟨up.comp χ, congrArg ULift.up hχ⟩
+lemma shortExact_kummerSeq : (kummerSeq g).ShortExact :=
+  kerComplex_shortExact fun c y ↦
+  (@exists_compatible_roots _ _ (g c).2.1 _).imp' (.comp (.mk' _ (by tauto)) ·) fun _ ↦ congrArg _
 
 variable [u : InvertsPrime A ℓ]
 
