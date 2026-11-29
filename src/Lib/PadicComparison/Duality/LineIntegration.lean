@@ -480,12 +480,8 @@ lemma integrate_mul_cupClass (y : TotalH S M.functor) (ξ : TotalH M.functor M.f
       (comp (TotalH.map (restrictAlong (elementsProj (projLineAlong g))) y)
         (.of _ 2 M.cupClass +
           TotalH.map (restrictAlong (elementsProj (projLineAlong g))) ξ) :) = y := by
-  -- Expand the product: `y · cupClass` is `lerayHirsch` of `y` placed at the index of `cupClass`,
-  -- and the second term is restricted from the base, so it is `lerayHirsch` of a class placed at
-  -- the index of `1`. (erw: `lineBasis` unfolds to `cupClass` and `1` only definitionally)
   erw [map_add, ← map_comp, ← lerayHirsch_single M.lineBasis false,
     ← (lerayHirsch_single M.lineBasis true _).trans comp_id]
-  -- `integrate` reads off the coefficient of η: `y` for the first term, zero for the second.
   simp [integrate]
 
 end TorsionCoeff.HasLineFormula
