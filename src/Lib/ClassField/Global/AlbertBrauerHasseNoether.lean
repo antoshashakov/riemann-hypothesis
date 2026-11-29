@@ -138,9 +138,7 @@ lemma IsTotallyPositive.exists_resH2_cyclicClass_eq_zero {χ : ↥(QZChar Γ)} {
 /-- A totally complex field `K` has no complex conjugation `c` (`hc`) in `Γ`: it would give a real
 embedding of `K`. -/
 lemma IsComplexConj.false_of_isTotallyComplex (hc : IsComplexConj c) [t : IsTotallyComplex K] :
-    False := by
-  obtain ⟨j, hj⟩ : ∃ j : Ω →+* ℂ, ∀ x : Ω, j (c • x) = star (j x) := hc
-  exact t.complexEmbedding_not_isReal _ (isReal_comp_algebraMap hj)
+    False := t.complexEmbedding_not_isReal _ (isReal_comp_algebraMap hc.choose_spec)
 
 omit [TopologicalSpace Γ] in
 /-- A complex conjugation `c` (`hc`) inverts the `N`-th roots of unity: the cyclotomic character
