@@ -87,15 +87,7 @@ lemma Gf.supportedOn_star : supportedOn n {star w} = supportedOn n {w} := by aes
 /-- For a finite set S of places containing neither w nor w̄, every vector of π fixed by the
 elements of K₀ with component 1 at all places of S is spherical at w. -/
 lemma levelSpace_le_sphericalAt {S : Finset (FinPlace E)} (hw : w ∉ S) (hw' : star w ∉ S) :
-    levelSpace π (stdLevel E n ⊓ trivialOn n S) ≤ sphericalAt π w := by
-  -- An element supported at `w, w̄` has component 1 at the places of `S`.
-  have h_supp : supportedOn n {w} ≤ trivialOn n S := by
-    intro g hg
-    have h_one : ∀ u : FinPlace E, u ≠ w → star u ≠ w → g.atPlace u = 1 := by simpa using hg
-    suffices h_S : ∀ u ∈ S, g.atPlace u = 1 by simpa [trivialOn] using h_S
-    exact fun u hu ↦ h_one u (ne_of_mem_of_not_mem hu hw)
-      (by simpa using star_injective.ne (ne_of_mem_of_not_mem hu hw'))
-  exact levelSpace_anti (inf_le_inf_left (stdLevel E n) h_supp)
+    levelSpace π (stdLevel E n ⊓ trivialOn n S) ≤ sphericalAt π w := by aesop_cat
 
 /-- At a split place, spherical means fixed by `GL_n(O_w)` acting through `New.ofSplitPlace`. -/
 lemma mem_sphericalAt_iff (hw : w.IsSplit) :
