@@ -82,23 +82,10 @@ the tilt of `c`, read as an `O♭`-module (`asModules tilt`), as the product of 
 lemma bijective_prod_tilt {p : ℕ} [ThePrime p] {c d d' : PadicTest} (f : c ⟶ d) (g : c ⟶ d')
     (hfg : Bijective fun x : c.ProdRing ↦ (f.toRingHom x, g.toRingHom x)) :
     Bijective fun x : (asModules tilt).obj c ↦
-      ((asModules tilt).map f x, (asModules tilt).map g x) := by
-  -- As a set, the tilt of a test is the set of sequences `x` in its ring with
-  -- `x (n + 1) ^ p = x n`, and such sequences in a product are pairs of such sequences.
-  let e {b : PadicTest} : Perfection b.ProdRing p ≃ tilt.obj b :=
-    (quotientMulEquiv p (Ideal.span {(p : b.ProdRing)})).toEquiv
-  let seqs : (ℕ → c.ProdRing) ≃ (ℕ → d.ProdRing) × (ℕ → d'.ProdRing) :=
-    (ofBijective _ hfg.comp_left).trans
-      (arrowProdEquivProdArrow ℕ (fun _ ↦ d.ProdRing) (fun _ ↦ d'.ProdRing))
-  have compatible_iff (x : ℕ → c.ProdRing) : (∀ n : ℕ, x (n + 1) ^ p = x n) ↔
-      (∀ n : ℕ, (seqs x).fst (n + 1) ^ p = (seqs x).fst n) ∧
-        ∀ n : ℕ, (seqs x).snd (n + 1) ^ p = (seqs x).snd n := by
-    simp [seqs, forall_and, ← hfg.injective.eq_iff]
-  let perf : Perfection c.ProdRing p ≃ Perfection d.ProdRing p × Perfection d'.ProdRing p :=
-    (seqs.subtypeEquiv compatible_iff).trans subtypeProdEquivProd
-  -- By definition of the tilt of a map, the map in question composed with `e` is `perf` followed
-  -- by `e × e`.
-  exact (e.bijective_comp _).mp (perf.trans (e.prodCongr e)).bijective
+      ((asModules tilt).map f x, (asModules tilt).map g x) := ((quotientMulEquiv
+  ..).bijective_comp _).1 ((((ofBijective _ hfg.comp_left).trans (arrowProdEquivProdArrow
+  ..)).subtypeEquiv (by simp [← hfg.1.eq_iff, forall_and])).trans (subtypeProdEquivProd.trans
+  ((quotientMulEquiv ..).1.prodCongr (quotientMulEquiv ..).1))).bijective
 
 end TiltProducts
 
