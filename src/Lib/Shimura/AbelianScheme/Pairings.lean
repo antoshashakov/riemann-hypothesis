@@ -125,14 +125,9 @@ lemma Pic.ParallelogramLaw.pairing_add_add_pairing_sub (hc : c.ParallelogramLaw)
 y⟩ = m⟨x, y⟩ in Pic T for T-points x, y and natural m, where ⟨x,
 y⟩ = (x+y)^*c − x^*c − y^*c + 0^*c. -/
 lemma Pic.ParallelogramLaw.pairing_nsmul_left (hc : c.ParallelogramLaw) (x y : T ⟶ A) (m : ℕ) :
-    c.pairing (m • x) y = m • c.pairing x y := by
-  induction m using Nat.twoStepInduction with
-  | zero => simp [pairing]
-  | one => simp
-  | more m ih ih' =>
-    have key : c.pairing ((m + 2) • x) y + c.pairing (m • x) y = 2 • c.pairing ((m + 1) • x) y := by
-      simpa [succ_nsmul] using hc.pairing_add_add_pairing_sub ((m + 1) • x) x y
-    linear_combination (norm := module) key - ih + 2 • ih'
+    c.pairing (m • x) y = m • c.pairing x y :=
+  m.twoStepInduction (by simp [pairing])
+  (by simp) (by grind [pairing_add_add_pairing_sub, add_sub_cancel_right, succ_nsmul])
 
 /-- If `c` satisfies the parallelogram law, the pairing of `m • c` at `(x, y)` is the pairing of `c`
 at `(m • x, y)`. -/
