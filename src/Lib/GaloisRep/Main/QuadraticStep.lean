@@ -63,9 +63,7 @@ finite places w satisfy three conditions. Neither w nor its complex conjugate li
 not lie in the prime ideal of w. -/
 lemma eventually_notMem_star_notMem (ℓ : ℕ) [NeZero ℓ] (S : Finset (FinPlace E)) :
     ∀ᶠ w : FinPlace E in cofinite, w ∉ S ∧ star w ∉ S ∧ ↑ℓ ∉ w.asIdeal := by
-  filter_upwards [S.eventually_cofinite_notMem, S.finite_toSet.star.eventually_cofinite_notMem,
-    (finite_natCast_mem (K := E) ℓ).eventually_cofinite_notMem] with w h h_star h_ℓ
-  exact ⟨h, by simpa using h_star, h_ℓ⟩
+  simpa [↓eventually_and, finite_natCast_mem] using! S.finite_toSet.star
 
 /-- Let E contain a primitive 5040th root of unity and contain K = ℚ(√−d), let u be a split place of
 K prime to d (`New.GaloisRep.IsSplitPrimeToDisc`), and let a, b be places of E. Then some place v of
