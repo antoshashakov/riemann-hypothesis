@@ -903,9 +903,7 @@ lemma taylorVia_curve_eq :
     taylorVia ι C.translatedY ^ 2 +
         PowerSeries.C (ι C.a₁) * taylorVia ι C.translatedX * taylorVia ι C.translatedY =
       taylorVia ι C.translatedX ^ 3 + taylorVia ι C.translatedX := by
-  -- The curve equation holds off the poles, so it holds for the Taylor series.
-  simpa (disch := fun_prop) using
-    congrArg (map ι) (C.taylorAtZero_congr fun z hz ↦ C.weierstrass_equation hz)
+  simpa (disch := fun_prop) using congr(map ι $(C.taylorAtZero_congr @C.weierstrass_equation))
 
 variable [CharZero K]
 
