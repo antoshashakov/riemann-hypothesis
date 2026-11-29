@@ -435,11 +435,7 @@ lemma unitOrOne_val (c : Aˣ) : unitOrOne (c : A) = c := by simp [unitOrOne]
 /-- If the units are open in `A` and carry the subspace topology, then `unitOrOne` (an element as a
 unit, or `1` if it is not invertible) is continuous at every unit `c`. -/
 lemma continuousAt_unitOrOne (c : Aˣ) [TopologicalSpace A] [h : IsOpenUnits A] :
-    ContinuousAt unitOrOne (c : A) := by
-  -- The units embed openly in `A`, and `unitOrOne` is a left inverse of the embedding.
-  rw [← h.isOpenEmbedding_unitsVal.continuousAt_iff,
-    show unitOrOne ∘ (Units.val : Aˣ → A) = id from funext unitOrOne_val]
-  exact continuousAt_id
+    ContinuousAt unitOrOne (c : A) := h.1.continuousAt_iff.1 (by convert continuousAt_id; aesop)
 
 end New
 
