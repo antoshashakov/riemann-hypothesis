@@ -325,8 +325,7 @@ variable {a k k'} {d : Bool}
 omit [WeilData E] in
 /-- A form of a type from a conjugate cuspidal pair decreases rapidly. -/
 lemma IsConjKernelPair.form_mem_rapidFunctions (hk : IsConjKernelPair k) (y : S.Form (k d)) :
-    y.val ∈ S.rapidFunctions :=
-  y.prop.mem_rapidFunctions (hk d).left
+    y.val ∈ S.rapidFunctions := y.2.mem_rapidFunctions (hk _).1
 
 /-- Along an edge, the datum with the Fock vector of `P` at infinity and any finite part `Ψ` modulo
 `𝔪` lifts forms of type `k d` on `S` to forms of type `k' d` on `T` (see `New.IsArrow`). -/
