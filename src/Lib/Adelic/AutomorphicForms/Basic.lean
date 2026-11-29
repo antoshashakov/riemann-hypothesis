@@ -136,13 +136,8 @@ continuous, the function g ↦ f(F(g), F'(g)) is automorphic. The continuity may
 lemma IsAutomorphic.map₂ (hF : V.IsAutomorphic F) (hF' : V.IsAutomorphic F') (f : ℂ → ℂ → ℂ)
     (hf : Continuous ↿f := by fun_prop) :
     V.IsAutomorphic fun g : G E s ↦ f (F g) (F' g) := by
-  obtain ⟨h_cont, h_rat, K, hK⟩ := hF
-  obtain ⟨h_cont', h_rat', L, hL⟩ := hF'
-  exact
-    { continuous := by fun_prop
-      rat_mul := fun γ hγ g ↦ by simp only [h_rat γ hγ g, h_rat' γ hγ g]
-      -- the intersection of the two levels is a level
-      exists_level := ⟨K ⊓ L, fun k hk g ↦ by simp only [hK k hk.1 g, hL k hk.2 g]⟩ }
+  obtain ⟨⟨_, _, ⟨K⟩⟩, _, _, ⟨L⟩⟩ := hF, hF'
+  use by fun_prop, ?_, K ⊓ L <;> aesop
 
 lemma IsAutomorphic.conj (hF : V.IsAutomorphic F) : V.IsAutomorphic (star F) :=
   hF.map₂ hF fun _ z ↦ star z
