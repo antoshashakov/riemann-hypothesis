@@ -128,14 +128,8 @@ variable [IsCMField E]
 
 /-- For a CM field `E`, the module of an idele `x` is invariant under complex conjugation. -/
 @[simp]
-lemma ideleAbs_star : ideleAbs (star x) = ideleAbs x := by
-  -- conjugation keeps the infinite absolute values and permutes the finite places
-  have h_inf : ∏ w : InfinitePlace E, ‖(↑(star x) : 𝔸 E).1 w‖ ^ 2 =
-      ∏ w : InfinitePlace E, ‖(x : 𝔸 E).1 w‖ ^ 2 := by simp
-  have h_fin : ∏ᶠ w : FinPlace E, ‖(↑(star x) : 𝔸 E).2 w‖ = ∏ᶠ w : FinPlace E, ‖(x : 𝔸 E).2 w‖ :=
-    finprod_eq_of_bijective star star_involutive.bijective fun w ↦
-      show ‖(↑(star x) : 𝔸 E).2 w‖ = ‖(x : 𝔸 E).2 (star w)‖ by simp [norm_def]
-  rw [ideleAbs_apply, ideleAbs_apply, h_inf, h_fin]
+lemma ideleAbs_star : ideleAbs (star x) = ideleAbs x :=
+    congr($(by simp) * $(finprod_eq_of_bijective _ star_involutive.bijective (by simp [norm_def])))
 
 /-- For a CM field `E`, a unitary idele `x` (one with `star x * x = 1`) has module `1`. -/
 lemma ideleAbs_eq_one_of_mem_unitary (hx : (x : 𝔸 E) ∈ unitary (𝔸 E)) : ideleAbs x = 1 := by
@@ -476,10 +470,8 @@ variable [IsCMField K] [IsCMField L]
 /-- For an extension `L / K` of CM fields, the norm `adeleNorm K L` of finite adeles commutes with
 complex conjugation, written `star`. -/
 @[simp]
-lemma adeleNorm_star (z : 𝔸f L) : adeleNorm K L (star z) = star (adeleNorm K L z) := by
-  -- conjugation on both rings of adeles is compatible with the inclusion, so it respects the norm
-  rw [norm_eq_of_equiv_equiv starRingAut starRingAut (RingHom.ext (adeleMap_star _)) (star z)]
-  simp [RingEquiv.symm_apply_eq]
+lemma adeleNorm_star (z : 𝔸f L) : adeleNorm K L (star z) = star (adeleNorm K L z) := .trans
+    (norm_eq_of_equiv_equiv starRingAut starRingAut (RingHom.ext (adeleMap_star _)) _) (by aesop)
 
 /-- For CM fields the norm of finite ideles commutes with conjugation. -/
 lemma units_map_adeleNorm_star (w : (𝔸f L)ˣ) :
