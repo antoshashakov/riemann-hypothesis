@@ -343,21 +343,8 @@ lemma thetaOnRealData_boxProd_eq_mul {E n b : Type} {s : n → ℤˣ} {t' : b �
         (Fock.realBoxProd (realSigns_comp_split (homSigns_sum_target signs_comp_refl)) φ v) =
       thetaOnRealData W₁ V' α β f c (g, u) φ *
         pairTheta W₁ W₁ α α (integrated (W₁.hom W₁) v F) (g, l) := by
-  -- The datum is a product along `V'.sum W₁`, and `pairWeil`, the Heisenberg operator `ϱ` and `θ`
-  -- act factor by factor; on the second factor the translation is by `0`.
-  let box : 𝒮 (W₁.hom V') → 𝒮 (W₁.hom W₁) → 𝒮 (W₁.hom (V'.sum W₁)) :=
-    (boxProd (homSigns_sum_target signs_comp_refl) · ·)
-  have h_weil (f₁ : 𝒮 (W₁.hom V')) (f₂ : 𝒮 (W₁.hom W₁)) :
-      pairWeil W₁ (V'.sum W₁) α (β * α) (g, G.sum (u, l)) (box f₁ f₂) =
-        box (pairWeil W₁ V' α β (g, u) f₁) (pairWeil W₁ W₁ α α (g, l) f₂) :=
-    pairWeil_boxProd_target (hs := rfl) (h_block := by simp) ..
-  have h_heis (f₁ : 𝒮 (W₁.hom V')) (f₂ : 𝒮 (W₁.hom W₁)) :
-      ϱ (W₁.hom (V'.sum W₁)) (matrixToVec (fromRows c 0)) (box f₁ f₂) =
-        box (ϱ (W₁.hom V') (matrixToVec c) f₁) f₂ :=
-    (rho_boxProd ..).trans (congrArg (box _) (Heisenberg.Rep.rho_zero_apply ..))
-  simp only [thetaOnRealData, ContinuousLinearMap.comp_apply, ContinuousLinearMap.flip_apply]
-  rw [← boxProd_integrated, mul_comm α β, h_weil, h_heis, pairTheta]
-  exact theta_boxProd_target (hs := rfl) (h_block := rfl) ..
+  dsimp [thetaOnRealData]; erw [← boxProd_integrated, mul_comm, pairWeil_boxProd_target,
+    rho_boxProd, theta_boxProd_target, Heisenberg.Rep.rho_zero_apply] <;> bound
 
 end New.Exchange
 
