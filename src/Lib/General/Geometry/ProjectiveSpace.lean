@@ -785,16 +785,9 @@ variable {N L}
 /-- The class in the Picard group of the product of the `N l`, `l ∈ s`, is the sum of their
 classes. -/
 @[simp]
-lemma picClass_pi (s : Finset Λ) : (pi N s).picClass = ∑ l ∈ s, (N l).picClass := by
-  -- Induction on `s`. The trivial bundle, and the product of one factor with the rest, are compared
-  -- with `pi N _` on its cover, which refines theirs and carries the same transition functions;
-  -- such a refinement has the same class (`picClass_eq_of_le`).
-  symm
-  induction s using cons_induction with
-  | empty => exact picClass_eq_of_le (fun _ ↦ ()) (by simp) (by simp)
-  | cons a s ha ih =>
-    rw [sum_cons, ih, ← picClass_mul]
-    exact picClass_eq_of_le (fun i ↦ (i a, i)) (by simp [iInf_le]) (by simp)
+lemma picClass_pi (s : Finset Λ) : (pi N s).picClass = ∑ l ∈ s, (N l).picClass :=
+  .symm (by induction s using
+  cons_induction <;> simp [*] <;> (apply picClass_eq_of_le (by tauto)) <;> simp [iInf_le, *])
 
 /-- The Segre product of a finite family of linear systems is a linear system. -/
 lemma IsLinearSystem.pi (h : ∀ a : Λ, (N a).IsLinearSystem) : (pi N).IsLinearSystem where
