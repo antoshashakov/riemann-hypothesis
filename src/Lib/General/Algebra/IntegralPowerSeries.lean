@@ -217,23 +217,11 @@ lemma norm_natCast_eq_inv_pow_padicValNat {n : ℕ} (hn : n ≠ 0) :
 /-- For `p` prime and `n < p ^ K` one has `n / (p - 1) - K ≤ v_p(n!) ≤ n / (p - 1)`, a consequence
 of Legendre's formula. -/
 lemma padicValNat_factorial_mem_Icc {n K : ℕ} (hn : n < p ^ K) :
-    (padicValNat p n ! : ℝ) ∈ Set.Icc ((n : ℝ) / (p - 1) - K) (n / (p - 1)) := by
-  -- By Legendre's formula `n - (p - 1) * v_p(n!)` is the sum of the base `p` digits of `n`. There
-  -- are at most `K` digits, each at most `p - 1`.
-  have hp1 : 1 < p := hp.out.one_lt
-  have legendre : (p - 1) * padicValNat p n ! + (p.digits n).sum = n := by
-    rw [sub_one_mul_padicValNat_factorial, Nat.sub_add_cancel (digit_sum_le p n)]
-  have digit_le : ∀ d ∈ p.digits n, d ≤ p - 1 :=
-    fun d hd ↦ le_sub_one_of_lt (digits_lt_base hp1 hd)
-  have sum_le : (p.digits n).sum ≤ K * (p - 1) :=
-    calc (p.digits n).sum ≤ (p.digits n).length * (p - 1) := sum_le_length_nsmul _ _ digit_le
-      _ ≤ K * (p - 1) := Nat.mul_le_mul_right _ ((digits_length_le_iff hp1 n).2 hn)
-  have lower : n ≤ (p - 1) * (padicValNat p n ! + K) := by grind
-  have upper : (p - 1) * padicValNat p n ! ≤ n := by omega
-  have h_pos : (0 : ℝ) < (p - 1 : ℕ) := cast_pos.2 (Nat.sub_pos_of_lt hp1)
-  rw [Set.mem_Icc, sub_le_iff_le_add, ← cast_pred hp.out.pos, div_le_iff₀' h_pos,
-    le_div_iff₀' h_pos]
-  exact_mod_cast And.intro lower upper
+    (padicValNat p n ! : ℝ) ∈ Set.Icc ((n : ℝ) / (p - 1) - K) (n / (p - 1)) :=
+  have := hp.1.one_lt; by
+  simp_all [div_le_iff₀', le_div_iff₀', ← cast_pred this.le, ← digits_length_le_iff]; norm_cast
+  grw [mul_add, sub_one_mul_padicValNat_factorial, List.sum_le_length_nsmul _ (p - 1), hn] <;>
+    grind [→ digits_lt_base]
 
 /-- For a prime `p` and a natural number `n`, the norm of `n !` in the `p`-adic complex numbers
 `ℂ_[p]` is at least `p ^ (-(n / (p - 1)))`, where the exponent is a real number. -/
