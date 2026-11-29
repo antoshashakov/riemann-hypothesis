@@ -254,10 +254,7 @@ lemma isOpen_preimage_torsionClass (s : Set (AdelicTorsion E n)) :
 
 /-- An integral matrix maps vectors of torsion class zero to vectors of torsion class zero. -/
 lemma torsionClass_mulVec_eq_zero (h_mem : ∀ i j : n, h i j ∈ Ô E) (hx : torsionClass x = 0) :
-    torsionClass (h *ᵥ x) = 0 := by
-  rw [torsionClass_eq_zero] at hx ⊢
-  intro i
-  simpa [mulVec, dotProduct] using sum_mem fun j _ ↦ mul_mem (h_mem i j) (hx j)
+    torsionClass (h *ᵥ x) = 0 := by simp_all [mulVec_apply_eq_sum, sum_mem, mul_mem]
 
 end New
 
