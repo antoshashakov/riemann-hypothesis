@@ -61,13 +61,8 @@ injective family of ring maps `C ⟶ K j`. -/
 lemma IsProperOver.ext_of_jointly_injective (hs : IsProperOver s) {J : Sort*} {K : J → CommRingCat}
     (π : ∀ j : J, C ⟶ K j) (hπ : ∀ c : C, (∀ j : J, π j c = 0) → c = 0) {x y : Z.obj C}
     (h_eq : ∀ j : J, Z.map (π j) x = Z.map (π j) y) :
-    x = y := by
-  -- The ideal where `x = y` dies under every `π j`, so it is zero; now use the identity map.
-  obtain ⟨I, hI⟩ : ∃ I : Ideal C, ∀ (C' : CommRingCat) (f : C ⟶ C'),
-      Z.map f x = Z.map f y ↔ I ≤ ker f.hom := hs.diagonal_closed C x y
-  have h_le : I ≤ ker (𝟙 C : C ⟶ C).hom := fun c hc ↦
-    hπ c fun j ↦ (hI (K j) (π j)).mp (h_eq j) hc
-  simpa using (hI C (𝟙 C)).mpr h_le
+    x = y :=
+  (hs.1 ..).rec fun _ hs ↦ by simpa using (hs _ (𝟙 _)).2 (by simp_all +singlePass [LE.le])
 
 /-- For `Z` proper over `D` and a valuation subring `U` of a field `F`, the map `Z(U) → Z(F)` is
 injective. -/
