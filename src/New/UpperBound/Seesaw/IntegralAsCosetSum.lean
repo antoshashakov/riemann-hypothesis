@@ -106,13 +106,8 @@ lemma measure_union_cosets [MeasurableSpace H] [MeasurableMul H] {μ : Measure H
     [IsMulLeftInvariant μ] (hJ : MeasurableSet (J : Set H)) {s : Set (H ⧸ J)} (hs : ncard s ≠ 0) :
     μ (QuotientGroup.mk (s := J) ⁻¹' s) = s.ncard * μ J := by
   lift s to Finset (H ⧸ J) using finite_of_ncard_ne_zero hs
-  have h_class (t : H ⧸ J) :
-      MeasurableSet (mk (s := J) ⁻¹' {t}) ∧ μ (mk (s := J) ⁻¹' {t}) = μ J := by
-    obtain ⟨g, rfl⟩ := mk_surjective t
-    -- The fibre over the class of `g` is the coset `g • J`.
-    rw [show mk (s := J) ⁻¹' {↑g} = g • (J : Set H) from eq_class_eq_leftCoset J g, measure_smul]
-    exact ⟨hJ.const_smul g, rfl⟩
-  simp [← sum_measure_preimage_singleton _ fun t _ ↦ (h_class t).1, h_class]
+  rw [← sum_measure_preimage_singleton, Finset.sum_eq_card_nsmul (b := μ J)] <;>
+    simp [forall_mk, preimage, eq_class_eq_leftCoset, hJ.const_smul, -measurableSet_setOfPred]
 
 end Group
 
