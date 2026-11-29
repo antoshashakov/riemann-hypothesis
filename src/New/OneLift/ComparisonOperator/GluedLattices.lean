@@ -113,14 +113,7 @@ variable {E r n : Type} (N m a : Type) [Field E] [CMType E] [Fintype r] [Decidab
 /-- A point `k` of G_f supported at the chosen places of `S` is `1` at every twist place of `S`. -/
 lemma atPlace_twistPlace_eq_one [DecidableEq n]
     {k : Gf E n} (hk : k ∈ supportedOn n (range S.chosenPlace))
-    (i : S.TwistIndex) : k.atPlace (S.twistPlace i) = 1 := by
-  obtain ⟨h_inj, h_conj⟩ := S.apart
-  -- Neither `S.twistPlace i` nor its conjugate is one of the places `S.chosenPlace j`.
-  have h_ne (j : S.ChosenIndex) :
-      S.chosenPlace j ≠ S.twistPlace i ∧ S.chosenPlace j ≠ star (S.twistPlace i) :=
-    ⟨fun h ↦ Sum.inl_ne_inr (h_inj (a₁ := inl j) (a₂ := inr i) h),
-      (h_conj (inr i) (inl j)).symm⟩
-  simp_all
+    (i : S.TwistIndex) : k.atPlace (S.twistPlace i) = 1 := S.7.rec (by simp_all [eq_comm])
 
 /-! ### The splitting and the generator `ϖ` -/
 
