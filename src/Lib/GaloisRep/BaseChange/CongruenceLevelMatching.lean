@@ -640,12 +640,8 @@ noncomputable def intAdeleMap {F : Type} [Field F] [NumberField F] (f : E →+* 
 omit [CMType E] [CMType E'] in
 /-- If `σ` moves the place `u`, then `σ` is not in the inertia group of `u`. -/
 lemma notMem_inertia_of_comap_ne {u : FinPlace E'} (h_moved : u.comap σ ≠ u) :
-    σ ∉ u.asIdeal.inertia Gal(E'/E) := by
-  -- If `σ` were trivial modulo `u`, then `x` and `σ • x` would lie in `u` together.
-  refine fun h_inertia ↦ h_moved ?_
-  ext x
-  have h_diff : RingOfIntegers.mapRingHom (σ : E' →+* E') x - x ∈ u.asIdeal := h_inertia x
-  simpa using u.asIdeal.add_mem_iff_right (b := x) h_diff
+    σ ∉ u.asIdeal.inertia Gal(E'/E) :=
+  fun a ↦ h_moved (by ext x; simpa using! u.1.add_mem_iff_right (b := x) (a x))
 
 variable (σ) in
 include hμ in
