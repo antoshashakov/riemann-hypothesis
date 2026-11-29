@@ -137,21 +137,6 @@ open Matrix Polynomial Fintype GaloisRep ComplexOrder IsUltrametricDist NormedFi
 
 variable {ℓ : ℕ} [ThePrime ℓ]
 
-/-- If `R` is monic and all coefficients of `Q * R` have norm less than one, then so do all
-coefficients of `Q`. -/
-lemma norm_coeff_lt_one_of_mul_monic {Q R : (PadicAlgCl ℓ)[X]} (hR : R.Monic)
-    (h_lt : ∀ i : ℕ, ‖(Q * R).coeff i‖ < 1) (i : ℕ) :
-    ‖Q.coeff i‖ < 1 := by
-  obtain ⟨j, hj⟩ := exists_eq_supNorm (Q * R)
-  calc ‖Q.coeff i‖ ≤ (Q * R).supNorm := norm_coeff_le_of_mul_monic hR (le_supNorm _) i
-    _ = ‖(Q * R).coeff j‖ := hj
-    _ < 1 := h_lt j
-
-lemma norm_eval_one_lt_one {Q : (PadicAlgCl ℓ)[X]} (h_lt : ∀ i : ℕ, ‖Q.coeff i‖ < 1) :
-    ‖Q.eval 1‖ < 1 := by
-  obtain ⟨j, -, hj⟩ := exists_norm_finsetSum_le (Finset.range (Q.natDegree + 1)) Q.coeff
-  simpa [eval_eq_sum_range] using hj.trans_lt (h_lt j)
-
 /-- Let B be monic, C integral, AB ≡ C ≡ A'B coefficientwise modulo the maximal ideal of the
 integers `intQpBar ℓ` of ℚ̄_ℓ, and ‖A'(1)‖ ≥ 1. Then A divides an integral polynomial e with
 e(1) = 1. -/
