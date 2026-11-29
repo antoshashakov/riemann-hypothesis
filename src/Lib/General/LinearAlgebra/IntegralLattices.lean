@@ -767,14 +767,11 @@ lemma liftIntegralFn_mul {B : Type*} [CommRing B] (π : R →+* B) [Fintype m] [
     (f : Matrix m n B → ℂ) (a : GL n R) (b : GL m R) :
     liftIntegralFn π f ((b.map R.subtype).val * M * (a.map R.subtype).val) =
       liftIntegralFn π (fun S : Matrix m n B ↦ f ((b.map π).val * S * (a.map π).val)) M := by
-  by_cases hM : IsIntMatrix R M
-  · -- An integral `M` comes from a matrix over `R`, and both `R.subtype` and `π` respect products.
-    obtain ⟨M₀, rfl⟩ : ∃ M₀ : Matrix m n R, M = M₀.map R.subtype :=
-      ⟨of fun i j ↦ ⟨M i j, hM i j⟩, rfl⟩
-    simp only [GeneralLinearGroup.val_map_apply, ← Matrix.map_mul, liftIntegralFn_map_subtype]
-  · -- If `M` is not integral, neither is `b M a`, so both sides are `0`.
-    rw [liftIntegralFn_of_not_isIntMatrix π _ hM, liftIntegralFn_of_not_isIntMatrix π _]
-    exact fun h_int ↦ hM (h_int.of_intGL_mul_mul ⟨a, rfl⟩ ⟨b, rfl⟩)
+  wlog h : IsIntMatrix R M
+  exact (dite_eq_right fun H ↦ h (by simpa [liftIntegralFn, ← Matrix.mul_assoc, H,
+    -GeneralLinearGroup.val_map_apply] using! this π 1 a⁻¹ b⁻¹ H)).trans (.symm (dite_eq_right h))
+  rw [show M = (of (⟨_, h · ·⟩)).map R.subtype by rfl]
+  simp [liftIntegralFn, ← Matrix.map_mul, -Subring.coe_subtype, ← Matrix.map.eq_1, -of_apply]
 
 omit [Fintype n] in
 lemma single_mem_intVectors (j : n) : Pi.single j 1 ∈ intVectors R n :=
