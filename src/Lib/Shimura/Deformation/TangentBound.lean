@@ -471,16 +471,10 @@ of `x.groupScheme` with values in `C ⊕ Hom(M, C)`: the reduction of `Z` is `y`
 `x.groupScheme` through `hp.isGroupBaseChange.pointEquiv`. -/
 lemma exists_point_lift [IsLocalRing C] (y : specOver k C ⟶ x₀.groupScheme) :
     ∃ Z : Over.mk (specMap (sqZeroMap (ofId k C))) ⟶ x.groupScheme,
-      toSqZeroSpec C ≫ Z = hp.isGroupBaseChange.pointEquiv y := by
-  -- In a chart around the image of the closed point, lift the point along the square-zero
-  -- extension, keeping its coordinates.
-  let y' : Over.map (sqZeroReduction k (M →ₗ[k] k)) (specOver k C) ⟶ x.groupScheme :=
-    hp.isGroupBaseChange.pointEquiv y
-  obtain ⟨V, z, h_mem, h_chart⟩ :=
-    exists_isEtaleChart (y'.left (IsLocalRing.closedPoint C)) x.smoothOfRelativeDimension
-  obtain ⟨Z, ⟨hZ_red, -⟩, -⟩ := h_chart (t := specMap (sqZeroMap (ofId k C))) y'.left (inl ∘ _)
-    (landsIn_iff_mem.2 h_mem) ((Over.w y').trans (toSqZeroSpec C).w.symm) rfl
-  exact ⟨Z, ext hZ_red⟩
+      toSqZeroSpec C ≫ Z = hp.isGroupBaseChange.pointEquiv y :=
+  let ⟨_, _, i, L⟩ := exists_isEtaleChart _ x.smoothOfRelativeDimension
+  (L _ (inl ∘ _) (landsIn_iff_mem.2 i) ((Over.w _).trans (toSqZeroSpec C).w.symm) rfl).imp fun _ ↦
+    (ext ·.1.1)
 
 /-- For a k-algebra map φ: C → C', the induced morphism Spec(C' ⊕ Hom_k(M,C')) → Spec(C ⊕
 Hom_k(M,C)) over Spec(k ⊕ M*), M* the dual of M. -/
@@ -509,9 +503,7 @@ infinitesimal for the first projection. -/
 lemma isInfinitesimal_of_comp_eq_zero
     (Z : Over.mk (specMap (sqZeroMap (ofId k C))) ⟶ x.groupScheme) :
     toSqZeroSpec C ≫ Z = 0 → IsInfinitesimal (ofHom (fstHom C C (M →ₗ[k] C)).toRingHom) Z := by
-  -- without `↓` this `simp` leaves a goal that `tauto` does not close
-  simp [IsInfinitesimal, ↓eq_zero_iff_factors_zero_section]
-  tauto
+  simp [IsInfinitesimal, ↓eq_zero_iff_factors_zero_section]; tauto
 
 /-! ### The bound -/
 
