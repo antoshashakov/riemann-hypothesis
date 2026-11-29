@@ -610,12 +610,8 @@ lemma IsCoordsWithUnit.exists_unit_smul_eq {w : ι → A} (hv : IsCoordsWithUnit
 `k`-algebras and `u` is a unit of `B`, then `u • φ ∘ v` is a vector of coordinates with a unit entry
 of the image of `x` under `φ`. -/
 lemma IsCoordsWithUnit.map_unit_smul (hv : IsCoordsWithUnit L x v) (φ : A ⟶ B) (u : Bˣ) :
-    IsCoordsWithUnit L (x.map φ) (u • φ ∘ v) := by
-  obtain ⟨h_lifts, i, hi⟩ := hv
-  -- the coordinates map along `φ` and scale by `u`; the entry `i` stays a unit
-  have h_coords : L.IsHomogeneousCoords (x.map φ).down.left (u • φ ∘ v) :=
-    (h_lifts.map hL.out.isLinearSystem hi _).smul u.isUnit
-  exact ⟨h_coords, i, u.isUnit.mul (hi.map φ.hom)⟩
+    IsCoordsWithUnit L (x.map φ) (u • φ ∘ v) :=
+  ⟨(hv.1.map hL.1.1 hv.2.choose_spec _).smul u.isUnit, hv.2.imp (by simp_all [IsUnit.map])⟩
 
 lemma IsCoordsWithUnit.comp (h : IsCoordsWithUnit L x v) (φ : A ⟶ B) :
     IsCoordsWithUnit L (x.map φ) (φ ∘ v) := by
