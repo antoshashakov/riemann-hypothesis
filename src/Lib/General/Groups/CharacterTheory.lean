@@ -268,14 +268,7 @@ lemma IsChar.apply_inv (hχ : IsChar χ) (g : G) : χ g⁻¹ = conj (χ g) := by
 
 /-- The values of a character of a finite group are algebraic integers. -/
 lemma IsChar.isIntegral (hχ : IsChar χ) (g : G) : IsIntegral ℤ (χ g) := by
-  -- `χ g` is a sum of values of linear characters, which are roots of unity
-  have h_root (l : AddChar (Additive (zpowers g)) ℂ) (x : Additive (zpowers g)) :
-      IsIntegral ℤ (l x) := by
-    have h_pow : l x ^ orderOf l = 1 := by rw [← pow_apply, pow_orderOf_eq_one, one_apply]
-    exact .of_pow (orderOf_pos l) (by simp [h_pow, isIntegral_one])
-  obtain ⟨m, hm⟩ := hχ.exists_sum_addChar_zpowers g
-  rw [← hm g (mem_zpowers g)]
-  exact IsIntegral.sum _ fun l _ ↦ (h_root l _).nsmul (m l)
+  exact hχ.rec fun ρ e ↦ e ▸ ρ.isIntegral_character g
 
 /-- The norm of a character of a finite group is largest at the identity. -/
 lemma IsChar.norm_apply_le (hχ : IsChar χ) (g : G) : ‖χ g‖ ≤ ‖χ 1‖ := by
