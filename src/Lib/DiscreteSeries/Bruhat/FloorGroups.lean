@@ -872,19 +872,10 @@ def simpleRootSum (s : T.G) : R :=
 /-- The sum σ of the entries just above the diagonal on the frame is additive on the Bessel
 subgroup S. -/
 lemma simpleRootSum_mul (hh : h ∈ besselS) (hu : u ∈ besselS) :
-    simpleRootSum (h * u) = simpleRootSum h + simpleRootSum u := by
-  rw [simpleRootSum, simpleRootSum, simpleRootSum, ← sum_add_distrib]
-  refine sum_congr rfl fun i _ ↦ ?_
-  set x : 𝔰.BesselIndex := 𝔰.besselFrame i.castSucc
-  set y : 𝔰.BesselIndex := 𝔰.besselFrame i.succ
-  -- In the entry `(x, y)` of the product only the terms with summed index `y` or `x` survive: the
-  -- column of `u` vanishes at the other indices of level `> i`, and the row of `h` at those of
-  -- level `< i`.
-  have h_entry : (h * u).val x y = h.val x y * u.val y y + h.val x x * u.val x y :=
-    Fintype.sum_eq_add y x (by grind [level_besselFrame]) (by grind [one_apply_ne])
-  have h_diag : h.val x x = 1 := by grind [one_apply_eq (n := 𝔰.BesselIndex) (α := R)]
-  have hu_diag : u.val y y = 1 := by grind [one_apply_eq (n := 𝔰.BesselIndex) (α := R)]
-  rw [h_entry, h_diag, hu_diag, mul_one, one_mul]
+    simpleRootSum (h * u) = simpleRootSum h + simpleRootSum u :=
+  (Finset.sum_congr rfl fun i _ ↦ (Fintype.sum_eq_add
+  (𝔰.besselFrame i.succ) (𝔰.besselFrame i.castSucc) (by grind [level_besselFrame]) (by grind
+  [Matrix.one_apply_ne])).trans (by grind [@Matrix.one_apply_eq _ R])).trans Finset.sum_add_distrib
 
 /-! ### Principal congruence subgroups and the factor `H` -/
 
