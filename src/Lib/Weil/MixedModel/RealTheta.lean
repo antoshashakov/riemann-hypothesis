@@ -273,10 +273,7 @@ a pair is the pair of the `realVec`s. -/
 lemma realVec_realCoordSum (x : (InfinitePlace E × n → ℂ) × (InfinitePlace E × n₀ → ℂ)) :
     realVec
         ((realCoordSum (realSigns_comp_split (E := E) (signs_comp_refl (t := s ⊕ᵥ s₀)))).equiv x) =
-      realVec x.fst ⊕ᵥ realVec x.snd := by
-  simp only [realCoordSum]
-  funext i
-  rcases i with i | i <;> rfl
+      realVec x.fst ⊕ᵥ realVec x.snd := by bound
 
 omit [Fintype n] [DecidableEq n] [DecidableEq p] in
 /-- Acting by `realMatrix A` in Fock's coordinates is acting by `A` on real adelic vectors. -/
