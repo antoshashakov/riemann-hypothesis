@@ -294,25 +294,15 @@ the cohomology of h_c with coefficients `⋀ M` and supports in the common zeros
 `x_i − x_{d+i}` vanishes in degrees below `d`. -/
 lemma hodge_vanishing_along_diagonal {x : Fin (d + d) → c.baseAlg} (hx_etale : (polyEval x).Etale)
     (hn : n < d) :
-    Subsingleton (H (relFreeAb (someUnitLocus (x ∘ castAdd d - x ∘ natAdd d))) hodgeCoeff n) := by
-  -- By `DepthVanishing.subsingleton_of_isWeaklyRegular` it suffices that the `x i - x (d + i)` form
-  -- a weakly regular sequence in `c.baseAlg`.
-  -- It is the image of the first `d` variables under a flat map: a linear change of variables
-  -- `σ` followed by the étale map `polyEval x`.
-  let σ : MvPolynomial (Fin (d + d)) k →ₐ[k] MvPolynomial (Fin (d + d)) k :=
-    bind₁ (append (X ∘ castAdd d - X ∘ natAdd d) (-X ∘ natAdd d))
-  -- on the variables `σ` is the involution `(u, v) ↦ (u - v, -v)` of the two halves
-  have hσ_X (i : Fin (d + d)) : σ (σ (X i)) = X i := by
-    -- without `-natAdd_eq_addNat` the lemma `append_right` would not apply
-    induction i using Fin.addCases <;> simp [σ, -natAdd_eq_addNat]
-  have hσ : Involutive σ := AlgHom.congr_fun (algHom_ext hσ_X : σ.comp σ = AlgHom.id k _)
-  let algebra_σ : Algebra (MvPolynomial (Fin (d + d)) k) c.baseAlg :=
-    ((polyEval x).comp σ.toRingHom).toAlgebra
-  have h_flat : Module.Flat (MvPolynomial (Fin (d + d)) k) c.baseAlg :=
-    Flat.comp (.of_bijective hσ.bijective) (Etale.iff_flat_and_formallyUnramified.1 hx_etale).1
-  refine DepthVanishing.subsingleton_of_isWeaklyRegular _ ?_ (by simpa)
-    (isWeaklyRegular_X_castAdd (k := k) d).of_flat
-  simp [ofList, Set.range, algebraMap_toAlgebra, σ]
+    Subsingleton (H (relFreeAb (someUnitLocus (x ∘ castAdd d - x ∘ natAdd d))) hodgeCoeff n) :=
+  DepthVanishing.subsingleton_of_isWeaklyRegular _ (by simp [ofList, Set.range, algebraMap])
+  (by simpa) (@.of_flat _ _ _ _ (_) (Flat.comp (.of_bijective (f := (bind₁ (append (X ∘ castAdd d
+  - X ∘ natAdd d) (-X ∘ natAdd d))).1) (Involutive.bijective (by apply ·.induction_on <;> simp_all
+  [forall_fin_add, -natAdd_eq_addNat]))) (Etale.iff_flat_and_formallyUnramified.1 hx_etale).1)
+  (.ofFn (X ∘ castAdd d)) ⟨fun i _ ↦ (isSMulRegular_quotient_iff_mem_of_smul_mem ..).2 fun p h ↦ by
+  rw [smul_eq_mul, mul_top, ofList, show {r | r ∈ _} = X '' castAdd d '' {j | j < i} by
+    grind [List.mem_take_iff_getElem], mem_ideal_span_X_image] at *
+  exact fun m _ ↦ (h (.single ⟨i, by grind⟩ 1 + m) (by simp_all)).imp (by simp; grind)⟩)
 
 /-- Zariski descent for Hodge cohomology (`New.Variety.HasZariskiDescent`), with the pair `(A, M)`
 seen through its square-zero extension `A ⊕ M`: a subfunctor that is locally everything for these
