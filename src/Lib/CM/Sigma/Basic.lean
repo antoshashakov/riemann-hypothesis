@@ -784,21 +784,12 @@ lemma exists_lattice_eq_mul_tau (L : PeriodPair) :
     ∃ (a : ℂ) (τ : ℍ) (e : ℤ × ℤ ≃ L.lattice),
       (∀ p : ℤ × ℤ, (e p : ℂ) = a * (p.1 * τ + p.2)) ∧
       a ≠ 0 ∧
-      L.area = ‖a‖ ^ 2 * τ.im := by
-  have hω₂ : L.ω₂ ≠ 0 := L.indep.ne_zero 1
-  -- Take `a = ω₂` and `τ = k ω₁ / ω₂`, the sign `k` chosen to make the imaginary part positive.
-  obtain ⟨k, hk⟩ : ∃ k : ℤˣ, |(L.ω₁ * L.ω₂⁻¹).im| = ((k : ℤˣ) * L.ω₁ * L.ω₂⁻¹).im := by
-    obtain h_pos | h_neg := abs_choice (L.ω₁ * L.ω₂⁻¹).im
-    · exact ⟨1, by simpa using h_pos⟩
-    · exact ⟨-1, by simpa [add_comm] using h_neg⟩
-  let ratio : ℂ := (k : ℤˣ) * L.ω₁ * L.ω₂⁻¹
-  have h_area : L.area = ‖L.ω₂‖ ^ 2 * ratio.im := by rw [area_eq_norm_sq_mul_abs_im, hk]
-  have h_im : 0 < ratio.im :=
-    pos_of_mul_pos_right ((area_pos L).trans_eq h_area) (sq_nonneg ‖L.ω₂‖)
-  let e : ℤ × ℤ ≃ L.lattice := (k.mulLeft.prodCongr 1).trans L.latticeEquivProd.symm.toEquiv
-  refine ⟨L.ω₂, ⟨ratio, h_im⟩, e, fun p ↦ ?_, hω₂, h_area⟩
-  calc (e p : ℂ) = (k : ℤˣ) * p.1 * L.ω₁ + p.2 * L.ω₂ := by simp [e, latticeEquiv_symm_apply]
-    _ = L.ω₂ * (p.1 * ratio + p.2) := by simp [ratio, field]
+      L.area = ‖a‖ ^ 2 * τ.im := have := ↑(L.3.ne_zero 1)
+  have ⟨k, _, e⟩ : ∃ k ∈ [1, -1], L.area = _ * ((k : ℤˣ) * L.1 * L.2⁻¹).im := by
+    simp [← Complex.sq_norm, field, area]
+    grind
+  ⟨L.2, ⟨_, by nlinarith [area_pos L]⟩, (k.mulLeft.prodCongr 1).trans
+    L.latticeEquivProd.symm.toEquiv, by simp [latticeEquiv_symm_apply, field], this, e⟩
 
 /-- If the lattice of L is a(ℤτ + ℤ), enumerated by e, then for k ≥ 3 the lattice sum `L.G k` of the
 k-th inverse powers is 2ζ(k)E_k(τ)/aᵏ, where E_k is the normalised Eisenstein series of weight k. -/
