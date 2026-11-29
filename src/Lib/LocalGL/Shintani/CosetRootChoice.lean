@@ -420,13 +420,8 @@ roots of the elements of `H₀` lie in `H`. -/
 lemma IsRootChoice.restrict_subgroup (R : IsRootChoice π σ j r) (H : Subgroup E) {H₀ : Subgroup G}
     (h_comap : comap j H = H₀) (h_mem : ∀ γ ∈ H₀, r γ ∈ H) :
     IsRootChoice (G := H₀) (π.comp H.subtype) σ (j.restrict h_comap.ge)
-      fun γ : H₀ ↦ ⟨r γ, h_mem γ γ.property⟩ := by
-  refine ⟨?_, fun γ ↦ R.map_apply γ, fun γ ↦ Subtype.ext (R.pow_orderOf γ),
-    fun v γ ↦ Subtype.ext (R.map_conj v γ), fun u γ δ hu h_conj ↦ ?_⟩
-  · exact fun a b h_eq ↦ Subtype.ext (R.injective (congrArg Subtype.val h_eq))
-  -- An element `u` of `H ⊓ π.ker` that conjugates two roots is `j a`, and `a ∈ H₀` as `j a ∈ H`.
-  obtain ⟨a, ha⟩ : ∃ a : G, j a = u := R.mem_range_of_conj u γ δ hu (congrArg Subtype.val h_conj)
-  exact ⟨⟨a, h_comap.le (by simp [mem_comap, ha])⟩, Subtype.ext ha⟩
+      fun γ : H₀ ↦ ⟨r γ, h_mem γ γ.property⟩ := by constructor <;>
+  simp [Injective, ← h_comap, ← SetLike.coe_eq_coe, MonoidHom.restrict] <;> grind [j.mem_range]
 
 /-- Given a choice of roots `r`, a function `g` on `E` that is invariant under conjugation by the
 kernel of `π` descends on the coset over `σ` to `g ∘ r`. -/
