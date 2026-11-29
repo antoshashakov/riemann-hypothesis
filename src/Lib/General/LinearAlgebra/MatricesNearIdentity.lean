@@ -90,9 +90,7 @@ lemma trace_star_mul_self_eq_norm_sq : (Xᴴ * X).trace = ((‖X‖ ^ 2 : ℝ) :
 
 /-- Left multiplication by a unitary matrix preserves the Hilbert–Schmidt norm. -/
 lemma frobenius_norm_mul_of_unitary (hX : Xᴴ * X = 1) (Y : Matrix n n ℂ) : ‖X * Y‖ = ‖Y‖ := by
-  have h_gram : (X * Y)ᴴ * (X * Y) = Yᴴ * Y := by simp [mul_assoc, ← mul_assoc Xᴴ, hX]
-  rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), ← ofReal_inj, ← trace_star_mul_self_eq_norm_sq,
-    h_gram, trace_star_mul_self_eq_norm_sq]
+  rw [← sq_eq_sq₀, ← ofReal_inj] <;> simp [↓← trace_star_mul_self_eq_norm_sq]; grind
 
 lemma norm_smul_le_of_le_one {X : Matrix n n ℂ} {σ : ℝ} (ρ : ℝ) (hX : ‖X‖ ≤ σ)
     (hρ : ρ ∈ Set.Icc (0 : ℝ) 1) : ‖ρ • X‖ ≤ σ := by
@@ -347,13 +345,8 @@ lemma norm_logOneAdd_le (hX : ‖X‖ ≤ 2⁻¹) : ‖logOneAdd X‖ ≤ 2 * �
 /-- If `P` is an orthogonal projection and `X` has Hilbert–Schmidt norm at most `ρ`, then so has
 `P * X`. -/
 lemma norm_proj_mul_le (hP : IsStarProjection P) (hX : ‖X‖ ≤ ρ) : ‖P * X‖ ≤ ρ := by
-  -- `2 * P - 1` is unitary, and `2 • (P * X) = (2 * P - 1) * X + X`.
-  have h_two : (2 : ℝ) • (P * X) = (2 * P - 1) * X + X := by
-    rw [sub_mul, one_mul, sub_add_cancel, two_mul, add_mul, two_smul]
-  have h_sum : 2 * ‖P * X‖ ≤ ‖X‖ + ‖X‖ := by
-    grw [← norm_smul_of_nonneg zero_le_two, h_two, norm_add_le,
-      frobenius_norm_mul_of_unitary hP.two_mul_sub_one_mem_unitary.1]
-  linarith
+  simpa [sub_mul, two_mul P, ← two_smul ℝ, norm_smul] using
+    norm_add_le_of_le (frobenius_norm_mul_of_unitary hP.two_mul_sub_one_mem_unitary.1 X ▸ hX :) hX
 
 /-- The diagonal matrix whose entry at `i` is `1` if `p i` holds and `0` otherwise. It is the
 coordinate projection onto the indices satisfying `p`. -/
