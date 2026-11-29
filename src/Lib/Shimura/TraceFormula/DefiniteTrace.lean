@@ -1,4 +1,5 @@
 import Lib.Adelic.Reduction.FiniteVolume
+import Lib.General.CompactPrelude
 import Lib.Shimura.AbelianScheme.Basic
 import Lib.Shimura.Transfer.MarkedPairs
 
@@ -380,60 +381,14 @@ namespace New.Variety
 variable {E : Type} [Field E] [CMBase E] {n : Type} [Fintype n] [DecidableEq n] {𝔑 : 𝓞 E} {W : Type}
   [AddCommGroup W] [Module ℂ W] (ξ : Representation ℂ (GL n E) W)
 
-private lemma mem_GU_of_mem_levelGU {k : GL n (𝔸f E)} (hk : k ∈ levelGU n 𝔑) : k ∈ GU E n :=
-  levelGU_le_GU hk
-
-/-- At a neat level `𝔑` there are only finitely many definite classes. -/
-lemma finite_definiteClass (hN : IsNeat n 𝔑) : Finite (DefiniteClass n 𝔑) := by
-  -- The definite classes are among the classes of signed frames, which are finitely many.
-  have h_classes_finite : (DoubleCoset.mk toFinGL.range (levelGU n 𝔑) ''
-      {x : GL n (𝔸f E) | ∃ ℓ : Matrix n n ℂ, IsSignedFrame x ℓ}).Finite :=
-    finite_isSignedFrame_classes (isOpen_congruenceGL_span hN.ne_zero)
-  exact Set.Finite.to_subtype (h_classes_finite.subset fun c hc ↦ ⟨c.out, ⟨1, hc⟩, c.out_eq⟩)
-
 namespace DefiniteClass
 
 /-- The chosen representative `x_j` of the definite class `j`. -/
 def frame (j : DefiniteClass n 𝔑) : GL n (𝔸f E) := j.val.out
 
-/-- The representative of a definite class is a definite frame. -/
-lemma isSignedFrame_frame (j : DefiniteClass n 𝔑) : IsSignedFrame j.frame 1 := j.property
-
 /-- The coset `y x_j K`. -/
 def coset (j : DefiniteClass n 𝔑) (y : GL n E) : GL n (𝔸f E) ⧸ levelGU n 𝔑 :=
   QuotientGroup.mk (toFinGL y * j.frame)
-
-/-- The coset `y x_j K` is `g K` if and only if `g⁻¹ y x_j` lies in `K = levelGU n 𝔑`. -/
-lemma coset_eq_mk_iff {j : DefiniteClass n 𝔑} {y : GL n E} {g : GL n (𝔸f E)} :
-    j.coset y = QuotientGroup.mk g ↔ g⁻¹ * (toFinGL y * j.frame) ∈ levelGU n 𝔑 :=
-  eq_comm.trans QuotientGroup.eq
-
-/-- At a neat level the coset `y x_j K` determines the class `j` and the rational matrix `y`. -/
-lemma eq_and_eq_of_coset_eq (hN : IsNeat n 𝔑) {i j : DefiniteClass n 𝔑} {y z : GL n E}
-    (h_coset : i.coset y = j.coset z) : i = j ∧ y = z := by
-  have h_mem : i.frame⁻¹ * toFinGL (y⁻¹ * z) * j.frame ∈ levelGU n 𝔑 := by
-    simpa [mul_assoc] using QuotientGroup.eq.mp h_coset
-  -- By neatness only `1` fixes the coset of a definite frame.
-  have h_free (γ : GL n E) (hγ : j.frame⁻¹ * toFinGL γ * j.frame ∈ levelGU n 𝔑) : γ = 1 :=
-    hN.eq_one_of_mem_levelGU j.isSignedFrame_frame hγ (by simp [ratConj])
-  obtain ⟨h_class, h_one⟩ : i.val = j.val ∧ y⁻¹ * z = 1 :=
-    eq_and_eq_one_of_doubleCoset_rep out_eq h_free (y⁻¹ * z) h_mem
-  exact ⟨Subtype.ext h_class, inv_mul_eq_one.mp h_one⟩
-
-/-- The definite frames are the elements of the cosets `y x_j K`. -/
-lemma isSignedFrame_one_iff (g : GL n (𝔸f E)) :
-    IsSignedFrame g 1 ↔ ∃ (j : DefiniteClass n 𝔑) (y : GL n E), j.coset y = QuotientGroup.mk g := by
-  refine ⟨fun hg ↦ ?_, ?_⟩
-  · obtain ⟨c, y, k, rfl⟩ := exists_eq_map_mul_rep_mul toFinGL (levelGU n 𝔑) out_eq g
-    -- Here `g = y x k` with `x = c.out`; moving it by `y⁻¹` and `k⁻¹` gives `x`.
-    have hc : IsSignedFrame c.out 1 := by
-      simpa [mul_assoc, ratConj] using hg.mul y⁻¹ (inv_mem (mem_GU_of_mem_levelGU k.prop))
-    exact ⟨⟨c, hc⟩, y, (QuotientGroup.mk_mul_of_mem _ k.prop).symm⟩
-  · rintro ⟨j, y, h_coset⟩
-    -- `g = y x_j k⁻¹` with `k = g⁻¹ y x_j` in the level.
-    have h_mem : g⁻¹ * (toFinGL y * j.frame) ∈ levelGU n 𝔑 := coset_eq_mk_iff.mp h_coset
-    simpa [mul_assoc, ratConj] using
-      j.isSignedFrame_frame.mul y (inv_mem (mem_GU_of_mem_levelGU h_mem))
 
 /-- The orbit under `GL n E` of the marked triple `(x_j K, y⁻¹, μ)`. A triple is a coset of
 `levelGU n 𝔑`, an element of `GL n E` and an index in `n`; `γ` sends `(x K, z, μ)` to
@@ -442,161 +397,77 @@ def orbit : DefiniteClass n 𝔑 × GL n E × n →
     MulAction.orbitRel.Quotient (GL n E) (MarkedTriple (levelGU n 𝔑) n) :=
   fun (j, y, μ) ↦ ⟦(QuotientGroup.mk j.frame, y⁻¹, μ)⟧
 
-/-- At a neat level distinct triples `(j, y, μ)` give distinct orbits `orbit (j, y, μ)`. -/
-lemma orbit_injective (hN : IsNeat n 𝔑) : (orbit (n := n) (𝔑 := 𝔑)).Injective := by
-  rintro ⟨i, y, μ⟩ ⟨j, z, ν⟩ h_orbit
-  -- `hγ` says `γ • (x_j K, z⁻¹, ν) = (x_i K, y⁻¹, μ)`.
-  obtain ⟨γ, hγ⟩ := Quotient.exact h_orbit
-  -- `γ` moves `x_j K` to `x_i K`, so `i = j` and `γ = 1`.
-  have h_coset : j.coset γ = i.coset 1 := (congrArg Prod.fst hγ).trans (by simp [coset])
-  obtain ⟨rfl, rfl⟩ := eq_and_eq_of_coset_eq hN h_coset
-  have h_marks : (1 * z⁻¹ * 1⁻¹, ν) = (y⁻¹, μ) := congrArg Prod.snd hγ
-  obtain ⟨rfl, rfl⟩ : z = y ∧ ν = μ := by simpa using h_marks
-  rfl
-
-variable (a : heckeAlgebra n ℂ 𝔑) (w : Polynomial E → n → ℂ)
-
-/-- The definite term of the orbit of `(x_j K, y⁻¹, μ)`: the coefficient of `a` at `x_j⁻¹ y x_j K`
-times the weight `w` at the characteristic polynomial of `y⁻¹` and `μ`. -/
-lemma countTerm_orbit (j : DefiniteClass n 𝔑) (y : GL n E) (μ : n) :
-    countTerm False a w (orbit (j, y, μ)) =
-      heckeCosetFn a (j.frame⁻¹ * toFinGL y * j.frame) * w (y⁻¹).val.charpoly μ := by
-  simp [orbit, countTerm_mk, eigenReflection, j.isSignedFrame_frame, mul_assoc]
-
-/-- An orbit with a nonzero definite term is the orbit of some `(x_j K, y⁻¹, μ)`. -/
-lemma support_countTerm_subset_range_orbit : (countTerm False a w).support ⊆ range orbit := by
-  rintro ⟨⟨x⟩, y, μ⟩ (h_ne : countTerm False a w ⟦(QuotientGroup.mk x, y, μ)⟧ ≠ 0)
-  have hx : IsSignedFrame x 1 := by
-    by_contra hx
-    simp [countTerm_mk, eigenReflection, hx] at h_ne
-  -- If `x K = γ x_j K`, then `γ⁻¹` moves the triple to one with first entry `x_j K`.
-  obtain ⟨j, γ, h_coset⟩ := (isSignedFrame_one_iff (𝔑 := 𝔑) x).mp hx
-  have h_mem : (toFinGL γ⁻¹ * x)⁻¹ * j.frame ∈ levelGU n 𝔑 := by
-    simpa [mul_assoc] using coset_eq_mk_iff.mp h_coset
-  exact ⟨(j, (γ⁻¹ * y * γ)⁻¹, μ), sound ⟨γ⁻¹, Prod.ext (QuotientGroup.eq.mpr h_mem) rfl⟩⟩
-
 end DefiniteClass
 
-open DefiniteClass
+open scoped Compact in
+attribute [local simp] eigenReflection subset_def countTerm_mk ratConj mul_assoc in
+/-- The definite side in one statement, proved as in Sernau's compact edition and in its
+environment (`Lib.General.CompactPrelude`): at a neat level `𝔑` and for finite-dimensional `W`,
+the definite forms are finite-dimensional, only finitely many orbits of triples have a nonzero
+definite term, and the trace formula of `trace_definiteForms_eq_finsum_countTerm` holds. The
+definite classes `I` are finitely many, and `trace_eq_weighted_sum` applies with all weights `1`:
+a definite frame lies in exactly one coset `y x_j K`. -/
+private lemma finite_and_trace_definiteForms [Module.Finite ℂ W] (hN : IsNeat n 𝔑)
+    (a : heckeAlgebra n ℂ 𝔑) (w : Polynomial E → n → ℂ) :
+    Module.Finite ℂ (definiteForms 𝔑 ξ) ∧ (countTerm False a w).support.Finite ∧
+      (IsRegularHecke a → (∀ y : GL n E, y.val.charpoly.Separable →
+        (ξ y⁻¹).trace ℂ W = ∑ i : n, w y.val.charpoly i) →
+        (definiteForms.rep 𝔑 ξ a).trace ℂ (definiteForms 𝔑 ξ) =
+          ∑ᶠ c : MulAction.orbitRel.Quotient (GL n E) (MarkedTriple (levelGU n 𝔑) n),
+            countTerm False a w c) := by
+  let I := {c : DoubleCosets toFinGL.range (levelGU n 𝔑) // IsSignedFrame c.out 1}
+  cases @nonempty_fintype I ((finite_isSignedFrame_classes (isOpen_congruenceGL_span hN.1)).subset
+    fun c ↦ (⟨_, ⟨_, ·⟩, c.out_eq⟩))
+  choose c γ e using by simpa [← inv_mul_eq_iff_eq_mul, -MonoidHom.coe_range] using
+    exists_eq_map_mul_rep_mul toFinGL (levelGU n 𝔑) out_eq
+  have D g := by simpa using
+    isSignedFrame_mul_iff (x := (toFinGL (γ g))⁻¹ * g) (ℓ := 1) (γ g) (inv_mem (e g).1)
+  have i {c} {d : I} := eq_and_eq_one_of_doubleCoset_rep (c := c) out_eq fun _ ↦
+    (hN.2 d.2 · (by simp))
+  refine .imp_right (⟨finite_of_finite_preimage (f := fun ((c : I), y, μ) ↦ ⟦(c.1.out, y⁻¹, μ)⟧) ?A
+    ?S, fun r hw ↦ .trans · ?_⟩) (trace_eq_weighted_sum (definiteForms 𝔑 ξ).subtype
+    (subtype_injective _) (range_subtype _) (·.1.out) 1 (fun (j : I) g ↦ ite (j = c g) {γ g} ∅)
+    (fun j g y ↦ ?_) (by simp +contextual [Subtype.coe_eq_iff, D])
+    (by simp +contextual [apply_ite, Subtype.coe_eq_iff, D]) 1 rfl (s := 1) (by tauto))
+  exact (finite_iUnion fun c : I ↦ (((heckeCosetFn a).hasFiniteSupport.preimage (f :=
+    (⟦c.1.out⁻¹ * toFinGL · * c.1.out⟧)) fun y _ z _ h ↦ inv_mul_eq_one.1 (i _ (by
+    simpa using QuotientGroup.eq.1 h)).2).prod finite_univ).image (c, ·)).subset (by simp; tauto)
+  use Quotient.ind fun ⟨q, y, μ⟩ ↦ q.inductionOn fun x H ↦ ⟨(⟨_, by simp_all⟩, (_ * _)⁻¹, μ), sound
+    ⟨(γ x)⁻¹, Prod.ext (QuotientGroup.eq.2 (e x)).symm rfl⟩⟩
+  rw [← indicator_eq_self.2 ?S, ← finsum_mem_def, finsum_mem_range, finsum_curry₃ _ ?A]
+  simp [(_ : I).2, ← Finset.mul_sum]
+  congr! 3; simpa [or_iff_not_imp_right] using hw _ ∘ @r _⁻¹ _
+  use fun p q h ↦ (exact h).rec fun g h ↦ by
+    grind [i g (by simpa using QuotientGroup.eq.1 congr($h.1).symm), inv_inj, one_smul]
+  rw [← mul_mem_cancel_left (e g)]; simp [mem_ite]
+  use by simp_all, fun H ↦ by grind [i ((γ g)⁻¹ * y) (by simpa), inv_mul_eq_one]
 
 /-- At a neat level only finitely many orbits of triples have a nonzero definite term
 `countTerm False a w` (the flag `False` selects the orbits whose frame is definite). -/
 lemma finite_support_countTerm_definite (hN : IsNeat n 𝔑) (a : heckeAlgebra n ℂ 𝔑)
-    (w : Polynomial E → n → ℂ) : (countTerm False a w).support.Finite := by
-  have h_finite_classes : Finite (DefiniteClass n 𝔑) := finite_definiteClass hN
-  -- For each `j` the cosets `x_j⁻¹ y x_j K` are distinct, so only finitely many of them lie in the
-  -- finite support of `heckeCosetFn a`.
-  have h_fibre (j : DefiniteClass n 𝔑) :
-      {y : GL n E | heckeCosetFn a (j.frame⁻¹ * toFinGL y * j.frame) ≠ 0}.Finite := by
-    refine (heckeCosetFn a).hasFiniteSupport.preimage fun y _ z _ hyz ↦ ?_
-    have h_coset : j.coset y = j.coset z :=
-      QuotientGroup.eq.mpr (by simpa [mul_assoc] using QuotientGroup.eq.mp hyz)
-    exact (eq_and_eq_of_coset_eq hN h_coset).right
-  have h_triples : (orbit ⁻¹' (countTerm False a w).support).Finite := by
-    refine (finite_iUnion fun j ↦ ((h_fibre j).prod finite_univ).image (Prod.mk j)).subset ?_
-    rintro ⟨j, y, μ⟩ h_ne
-    rw [mem_preimage, Function.mem_support, countTerm_orbit] at h_ne
-    exact mem_iUnion.mpr ⟨j, (y, μ), ⟨left_ne_zero_of_mul h_ne, mem_univ μ⟩, rfl⟩
-  exact finite_of_finite_preimage h_triples (support_countTerm_subset_range_orbit a w)
+    (w : Polynomial E → n → ℂ) : (countTerm False a w).support.Finite :=
+  (finite_and_trace_definiteForms (W := ℂ) 1 hN a w).2.1
 
 variable [Module.Finite ℂ W]
 
-/-- Let `ξ` be a representation of `GL_n(E)` on a finite-dimensional complex space `W`, and let the
-level `𝔑` be neat (`hN`). The definite forms are the functions `φ : GL_n(𝔸f E) → W` with
-`φ(yx) = ξ(y) φ(x)` for `y ∈ GL_n(E)`, which vanish off definite frames and are right-invariant
-under `K = levelGU n 𝔑`. This space is finite-dimensional, and the trace on it of a Hecke element
-`a` acting by right translation equals `∑_j ∑_{y ∈ GL_n(E)} f_a(x_j⁻¹ y x_j) · tr ξ(y)`. In this sum
-`j` runs over the definite classes in `GL_n(E) \ GL_n(𝔸f E) / K` with chosen representatives
-`x_j = j.frame`, and `f_a = heckeCosetFn a` is the function `∑ a_g 1_{gK}` for `a = ∑ a_g [g]`. -/
-lemma finite_definiteForms_and_trace_eq_finsum_definiteClass (hN : IsNeat n 𝔑)
-    (a : heckeAlgebra n ℂ 𝔑) :
-    Module.Finite ℂ (definiteForms 𝔑 ξ) ∧
-    (definiteForms.rep 𝔑 ξ a).trace ℂ (definiteForms 𝔑 ξ) =
-      ∑ᶠ (j : DefiniteClass n 𝔑) (y : GL n E),
-        heckeCosetFn a (j.frame⁻¹ * toFinGL y * j.frame) * (ξ y).trace ℂ W := by
-  classical
-  -- This is `trace_eq_weighted_sum` with all weights equal to `1`: a definite frame `g` lies in
-  -- exactly one coset `y x_j K`, and any other `g` lies in none.
-  have h_finite_classes : Finite (DefiniteClass n 𝔑) := finite_definiteClass hN
-  have h_fintype_classes : Fintype (DefiniteClass n 𝔑) := .ofFinite _
-  have h_finite (j : DefiniteClass n 𝔑) (g : GL n (𝔸f E)) :
-      {y : GL n E | j.coset y = QuotientGroup.mk g}.Finite :=
-    Set.Subsingleton.finite fun y hy z hz ↦ (eq_and_eq_of_coset_eq hN (hy.trans hz.symm)).right
-  let S (j : DefiniteClass n 𝔑) (g : GL n (𝔸f E)) : Finset (GL n E) := (h_finite j g).toFinset
-  have h_mem_S (j : DefiniteClass n 𝔑) (g : GL n (𝔸f E)) (y : GL n E) :
-      y ∈ S j g ↔ g⁻¹ * (toFinGL y * j.frame) ∈ levelGU n 𝔑 := by
-    simp [S, coset_eq_mk_iff]
-  have h_S_eq_empty (g : GL n (𝔸f E)) (hg : ¬IsSignedFrame g 1) (j : DefiniteClass n 𝔑) :
-      S j g = ∅ := by
-    ext y
-    simpa [S] using fun h_coset ↦ hg ((isSignedFrame_one_iff g).mpr ⟨j, y, h_coset⟩)
-  have h_count (g : GL n (𝔸f E)) (hg : IsSignedFrame g 1) :
-      ∑ j : DefiniteClass n 𝔑, (1 : ℂ) * (S j g).card = 1 := by
-    obtain ⟨i, y, h_coset⟩ := (isSignedFrame_one_iff (𝔑 := 𝔑) g).mp hg
-    have h_mem (j : DefiniteClass n 𝔑) (z : GL n E) : z ∈ S j g ↔ j = i ∧ z = y := by
-      rw [Set.Finite.mem_toFinset, Set.mem_ofPred, ← h_coset]
-      exact ⟨eq_and_eq_of_coset_eq hN, fun ⟨hj, hz⟩ ↦ by rw [hj, hz]⟩
-    have h_S (j : DefiniteClass n 𝔑) : S j g = if j = i then {y} else ∅ := by
-      ext z
-      by_cases hj : j = i <;> simp [h_mem, hj]
-    simp [h_S, apply_ite Finset.card]
-  -- The representatives are the frames `x_j`; the twists `σ` and `s` are identities.
-  let σ : GL n (𝔸f E) ≃* GL n (𝔸f E) := 1
-  have h_weighted : Module.Finite ℂ (definiteForms 𝔑 ξ) ∧
-      (definiteForms.rep 𝔑 ξ a).trace ℂ (definiteForms 𝔑 ξ) =
-        ∑ j : DefiniteClass n 𝔑, 1 * ∑ᶠ y : GL n E, cosetFn (levelGU n 𝔑) a.val
-          (j.frame⁻¹ * σ (toFinGL y) * σ j.frame) * (1 * ξ y).trace ℂ W :=
-    trace_eq_weighted_sum (definiteForms 𝔑 ξ).subtype (subtype_injective _) (range_subtype _)
-      frame (fun _ ↦ 1) S h_mem_S h_S_eq_empty (fun g hg ↦ h_count g (not_not.mp hg)) σ rfl
-      fun _ ↦ rfl
-  rw [finsum_eq_sum_of_fintype]
-  simpa [σ] using h_weighted
-
 /-- At a neat level the space of definite forms with values in `ξ` is finite-dimensional. -/
 lemma finite_definiteForms (hN : IsNeat n 𝔑) : Module.Finite ℂ (definiteForms 𝔑 ξ) :=
-  (finite_definiteForms_and_trace_eq_finsum_definiteClass ξ hN 1).left
-
-/-- At a neat level the trace of a Hecke element `a` on the definite forms is the sum, over the
-definite classes `j` and the rational matrices `y`, of `heckeCosetFn a` (the function `∑ a_g [gK]`
-of `a` on cosets) at `x_j⁻¹ y x_j`, where `x_j = j.frame` is the frame of `j`, times `tr (ξ y)`. -/
-lemma trace_definiteForms_eq_finsum_definiteClass (hN : IsNeat n 𝔑) (a : heckeAlgebra n ℂ 𝔑) :
-    (definiteForms.rep 𝔑 ξ a).trace ℂ (definiteForms 𝔑 ξ) =
-      ∑ᶠ (j : DefiniteClass n 𝔑) (y : GL n E),
-        heckeCosetFn a (j.frame⁻¹ * toFinGL y * j.frame) * (ξ y).trace ℂ W :=
-  (finite_definiteForms_and_trace_eq_finsum_definiteClass ξ hN a).right
+  (finite_and_trace_definiteForms ξ hN 1 0).1
 
 /-- The trace formula on the definite side. Let `W` be finite-dimensional, `𝔑` neat and `a` a
 regular Hecke element. Suppose `tr ξ(y⁻¹) = ∑ i, w P i` whenever the characteristic polynomial `P`
 of `y` is separable. Then the trace of `a` on definite forms is the sum, over all orbits of triples,
 of the definite terms `countTerm False a w` (the flag `False` selects definite frames). On the orbit
-of `(x_j K, y⁻¹, μ)` this term is `heckeCosetFn a (x_j⁻¹ y x_j) * w (y⁻¹).charpoly μ`
-(`countTerm_orbit`). -/
+of `(x K, y⁻¹, μ)`, `x` a definite frame, this term is
+`heckeCosetFn a (x⁻¹ y x) * w (y⁻¹).charpoly μ`. -/
 lemma trace_definiteForms_eq_finsum_countTerm (hN : IsNeat n 𝔑) {a : heckeAlgebra n ℂ 𝔑}
     {w : Polynomial E → n → ℂ} (ha : IsRegularHecke a)
     (hw : ∀ y : GL n E, y.val.charpoly.Separable →
       (ξ y⁻¹).trace ℂ W = ∑ i : n, w y.val.charpoly i) :
     (definiteForms.rep 𝔑 ξ a).trace ℂ (definiteForms 𝔑 ξ) =
       ∑ᶠ c : MulAction.orbitRel.Quotient (GL n E) (MarkedTriple (levelGU n 𝔑) n),
-        countTerm False a w c := by
-  -- Only the orbits of the triples `(x_j K, y⁻¹, μ)` count, and these orbits are distinct.
-  have h_orbits : ∑ᶠ c, countTerm False a w c =
-      ∑ᶠ (j : DefiniteClass n 𝔑) (y : GL n E) (μ : n), countTerm False a w (orbit (j, y, μ)) := by
-    rw [← finsum_curry₃ (fun p ↦ countTerm False a w (orbit p))
-        ((finite_support_countTerm_definite hN a w).preimage (orbit_injective hN).injOn),
-      ← finsum_mem_range (orbit_injective hN), finsum_mem_def,
-      indicator_eq_self.mpr (support_countTerm_subset_range_orbit a w)]
-  -- Either the coefficient of `a` vanishes, or `y` is regular and `hw` applies.
-  have h_term (j : DefiniteClass n 𝔑) (y : GL n E) :
-      heckeCosetFn a (j.frame⁻¹ * toFinGL y * j.frame) * (ξ y).trace ℂ W =
-        ∑ᶠ μ : n, countTerm False a w (orbit (j, y, μ)) := by
-    simp_rw [finsum_eq_sum_of_fintype, countTerm_orbit, ← Finset.mul_sum]
-    by_cases h_coeff : heckeCosetFn a (j.frame⁻¹ * toFinGL y * j.frame) = 0
-    · rw [h_coeff, zero_mul, zero_mul]
-    · have h_separable : (y⁻¹).val.charpoly.Separable :=
-        ha (x := j.frame) (by simpa only [invAutInFrame, inv_inv] using h_coeff)
-      rw [← hw y⁻¹ h_separable, inv_inv]
-  rw [trace_definiteForms_eq_finsum_definiteClass ξ hN a, h_orbits]
-  simp_rw [h_term]
+        countTerm False a w c :=
+  (finite_and_trace_definiteForms ξ hN a w).2.2 ha hw
 
 end New.Variety
 
