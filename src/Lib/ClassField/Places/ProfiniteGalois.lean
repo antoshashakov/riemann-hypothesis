@@ -242,12 +242,8 @@ lemma eq_fixingSubgroup_of_isProGalois {V : Subgroup Γ} [J : IsProGalois V L Ω
 
 /-- Galois correspondence: the subgroup of `Γ` fixing the fixed field of a closed subgroup `H`
 pointwise is `H`. -/
-lemma fixingSubgroup_fixedFieldOf : fixingSubgroup Γ (fixedFieldOf H : Set Ω) = H := by
-  -- `H` acts as the Galois group of `Ω` over its fixed field.
-  obtain ⟨h_eq, -⟩ := eq_fixingSubgroup_of_isProGalois (K := K) (L := fixedFieldOf H) (V := H)
-  have h_range : Set.range (algebraMap (fixedFieldOf H) Ω) = (fixedFieldOf H : Set Ω) :=
-    congrArg SetLike.coe (fieldRange_val (fixedFieldOf H))
-  rwa [h_range, eq_comm] at h_eq
+lemma fixingSubgroup_fixedFieldOf : fixingSubgroup Γ (fixedFieldOf H : Set Ω) = H :=
+  (fixedFieldOf H).fieldRange_val ▸ eq_fixingSubgroup_of_isProGalois.1.symm
 
 /-- The fixed field of a closed subgroup `H` has degree the index of `H` (`0` if infinite). -/
 lemma finrank_fixedFieldOf : finrank K (fixedFieldOf H) = H.index :=
