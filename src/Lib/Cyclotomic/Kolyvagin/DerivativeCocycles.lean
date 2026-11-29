@@ -82,16 +82,8 @@ lemma _root_.New.IsFrob.sub_nsmul_mem_principalUnits (hg : IsFrob B a g)
 and `μ (a - b)` is a principal unit at `B`, then `a = b`. -/
 lemma eq_of_mem_principalUnits {a b : ZMod m} (hm : B m = 1)
     (h_mem : (rootPowHom Ω m).val (a - b) ∈ principalUnits B) :
-    a = b := by
-  -- The image of `a - b` is an `m`-th root of unity congruent to one, and `m` is a unit at `B`.
-  obtain ⟨μ_inj, μ_range⟩ : Injective (rootPowHom Ω m).val ∧
-      ∀ y : DiscreteUnits Ω, y ∈ (rootPowHom Ω m).val.range ↔ m • y = 0 := (rootPowHom Ω m).prop
-  have h_root : m • (rootPowHom Ω m).val (a - b) = 0 := (μ_range _).mp ⟨a - b, rfl⟩
-  have h_pow : (((rootPowHom Ω m).val (a - b)).toMul : Ω) ^ m = 1 := by
-    simpa using congr_arg (fun z : DiscreteUnits Ω ↦ (z.toMul : Ω)) h_root
-  have h_eq_one : (((rootPowHom Ω m).val (a - b)).toMul : Ω) = 1 :=
-    eq_of_val_sub_lt_one hm h_pow (one_pow m) (mem_principalUnits_iff.mp h_mem)
-  exact sub_eq_zero.mp (μ_inj ((DiscreteUnits.ext h_eq_one).trans (map_zero _).symm))
+    a = b := sub_eq_zero.1 ((rootPowHom Ω m).2.1 (DiscreteUnits.ext (eq_of_val_sub_lt_one hm
+  congr($(((rootPowHom ..).2.2 _).1 ⟨_, rfl⟩).1) (by simp) (by rwa [map_zero]))))
 
 /-- Let `M = m a` with `a` a unit at `B`. An element `g` of the inertia group of `B` that fixes
 the `m`-th roots of unity fixes the `M`-th roots of unity. -/
