@@ -234,9 +234,7 @@ noncomputable def idealZeta (R : Subring A) (s : ℕ) : ℝ≥0∞ :=
 /-- A number whose positive power is at most `1 + 2⁻¹ ^ e` is at most `2`. -/
 lemma le_two_of_pow_le_ofReal {x : ℝ≥0∞}
     (h_pow : x ^ (μ + 1) ≤ ENNReal.ofReal (1 + 2⁻¹ ^ e)) : x ≤ 2 := by
-  rw [← ENNReal.pow_le_pow_left_iff μ.succ_ne_zero]
-  calc x ^ (μ + 1) ≤ ENNReal.ofReal (1 + 1) := by grw [h_pow, pow_le_one₀ (by simp) (by norm_num)]
-    _ ≤ 2 ^ (μ + 1) := by simpa [one_add_one_eq_two] using le_self_pow₀ one_le_two μ.succ_ne_zero
+  grw [← ENNReal.pow_le_pow_left_iff, h_pow, pow_le_one₀, ← le_self_pow] <;> bound
 
 /-- Summation over ideals: let `idealZeta R μ ≤ 2`. If almost every `x` in `s` lies in a set
 `S I`, `I` an ideal of finite index, with `[R : I] ^ μ * f x * ρ (S I) ≤ V`, then the integral of
