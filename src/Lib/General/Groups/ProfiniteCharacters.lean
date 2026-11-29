@@ -145,15 +145,9 @@ lemma exists_ofZMod {a : QZ} (ha : n • a = 0) : ∃ b : ZMod n, ofZMod n b = a
 /-- If `A` is killed by `n`, composing with `New.QZ.ofZMod n` is a bijection from the
 homomorphisms `A →+ ZMod n` to the homomorphisms `A →+ ℚ/ℤ`. -/
 lemma bijective_ofZMod_comp (h_exp : ∀ a : A, n • a = 0) :
-    Bijective ((ofZMod n).comp (M := A)) := by
-  refine ⟨fun g g' h ↦ (cancel_left ofZMod_injective).1 h, fun f ↦ ?_⟩
-  -- Each value `f a` is killed by `n`, so it is `ofZMod n (g a)` for some `g a`.
-  have h_lift (a : A) : ∃ b : ZMod n, ofZMod n b = f a :=
-    exists_ofZMod (by rw [← map_nsmul, h_exp, map_zero])
-  choose g hg using h_lift
-  -- `g` is additive because `ofZMod n` is injective.
-  have h_add (a b : A) : g (a + b) = g a + g b := ofZMod_injective (by simp [hg])
-  exact ⟨.mk' g h_add, ext hg⟩
+    Bijective ((ofZMod n).comp (M := A)) :=
+    ⟨fun _ _ ↦ (cancel_left (by simp)).1, fun f ↦ (Classical.skolem.1 (exists_ofZMod <| by
+  simp [← map_nsmul, h_exp ·])).rec (⟨.mk' · fun _ _ ↦ ofZMod_injective (by simp [*]), ext ·⟩)⟩
 
 end QZ
 
@@ -164,23 +158,11 @@ variable (A) [Finite A]
 /-- A finite abelian group `A` has exactly `#A` homomorphisms to `ℚ/ℤ`: its Pontryagin dual has
 the same order as `A`. -/
 @[simp]
-lemma card_hom_QZ : Nat.card (A →+ QZ) = Nat.card A := by
-  -- With `n` the exponent of `A`, homomorphisms to `QZ` are homomorphisms to `ZMod n`; written
-  -- multiplicatively, this cyclic group has enough `n`-th roots of unity for the duality theorem.
-  let n : ℕ := AddMonoid.exponent A
-  let M : Type := Multiplicative (ZMod n)
-  let e₁ : (A →+ ZMod n) ≃ (A →+ QZ) :=
-    .ofBijective _ (QZ.bijective_ofZMod_comp AddMonoid.exponent_nsmul_eq_zero)
-  let e : (A →+ QZ) ≃ (Multiplicative A →* Mˣ) :=
-    (e₁.symm.trans toMultiplicative).trans toUnits.monoidHomCongrRightEquiv
-  have h_prim : IsPrimitiveRoot (Multiplicative.ofAdd 1 : M) n := by
-    rw [IsPrimitiveRoot.iff_orderOf, orderOf_ofAdd_eq_addOrderOf, ZMod.addOrderOf_one]
-  -- The roots of unity correspond under `toUnits` to a subgroup of the cyclic group `M`.
-  have h_roots : HasEnoughRootsOfUnity M (Monoid.exponent (Multiplicative A)) := by
-    rw [Monoid.exponent_multiplicative]
-    exact { prim := ⟨.ofAdd 1, h_prim⟩,
-            cyc := (toUnits.symm.subgroupMap (rootsOfUnity n M)).isCyclic.2 inferInstance }
-  exact (card_congr e).trans (CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity (hM := h_roots))
+lemma card_hom_QZ : Nat.card (A →+ QZ) = Nat.card A := (card_congr <| .trans (.symm
+  (.ofBijective _ (QZ.bijective_ofZMod_comp AddMonoid.exponent_nsmul_eq_zero))) <|
+  toMultiplicative.trans
+  toUnits.monoidHomCongrRightEquiv).trans (CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity (hM :=
+  ⟨⟨_, .iff_orderOf.2 (addOrderOf_one _)⟩, (toUnits.symm.subgroupMap _).isCyclic.2 inferInstance⟩))
 
 instance : Finite (A →+ QZ) := finite_of_card_ne_zero (by simp [ne])
 
@@ -344,11 +326,7 @@ map `abelianLift χ` induced by each character `χ : G → ℚ/ℤ` takes the sa
 @[ext]
 lemma abelianization_ext {g g' : TopologicalAbelianization G}
     (h_lift : ∀ χ : QZChar G, abelianLift χ g = abelianLift χ g') :
-    g = g' := by
-  -- The abelianisation is the quotient by a closed subgroup, so its trivial subgroup is closed.
-  refine eq_of_div_eq_one (mem_bot.1
-    (mem_of_forall_abelianLift isClosed_singleton (g / g') fun χ _ ↦ ?_))
-  rw [map_div, h_lift χ, div_self']
+    g = g' := div_eq_one.1 (mem_of_forall_abelianLift (H := ⊥) isClosed_singleton _ (by aesop))
 
 /-- The existence part of Pontryagin duality for a profinite group `G`: if `s` maps a group `X`
 homomorphically to the additive maps from the characters of `G` to `ℚ/ℤ`, then some homomorphism
