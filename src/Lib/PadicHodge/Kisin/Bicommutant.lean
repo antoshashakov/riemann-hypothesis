@@ -58,9 +58,7 @@ lemma map_p_pow_mul {F : Type*} [FunLike F BPlus BPlus] [AddMonoidHomClass F BPl
   simpa [nsmul_eq_mul] using map_nsmul G (p ^ n) y
 
 /-- Each `m` in `FrobGal` (acting as `φ ^ n g`) keeps `amaxImage`, the image of A_max. -/
-lemma smul_mem_amaxImage {m : FrobGal} : ∀ y ∈ amaxImage, m • y ∈ amaxImage := by
-  rintro _ ⟨b, rfl⟩
-  exact ⟨m • b, (smul_algebraMap_eq_algebraMap_smul m b).symm⟩
+lemma smul_mem_amaxImage {m : FrobGal} : ∀ y ∈ amaxImage, m • y ∈ amaxImage := by simp [amaxImage]
 
 namespace Chart
 
@@ -432,18 +430,10 @@ lemma frobEnd_mem_bicommutant {y : BPlus} (hy : y ∈ c.bicommutant) :
     (c.φ (c.adicBasis.coord c.oneIndex a)).property
 
 /-- The image of `φ E` in B^+ has an inverse in S_B = `c.bicommutant`. -/
-lemma exists_bicommutant_mul_phi_E_eq_one : ∃ u ∈ c.bicommutant, u * ainfToBPlus (c.φ c.E) = 1 := by
-  -- `φ E` is associated to `φ ξ`, hence to `p` in `Amax`, and `p` is a unit of `BPlus`.
-  have h_assoc : Associated (p : Amax) (algebraMap Ainf Amax (frobEnd c.E.val)) :=
-    associated_p_frobEnd_xi.trans ((c.associated_E_xi.map frobEnd).map (algebraMap Ainf Amax)).symm
-  have h_unit : IsUnit (ainfToBPlus (c.φ c.E)) := by
-    -- `ainfToBPlus` is the composite of the maps `Ainf → Amax → BPlus`.
-    show IsUnit (algebraMap Amax BPlus (algebraMap Ainf Amax (frobEnd c.E.val)))
-    exact (h_assoc.map (algebraMap Amax BPlus)).isUnit (by rw [map_natCast]; exact isUnit_p)
-  -- The inverse lies in `c.bicommutant`, as `φ E` and the product `1` do.
-  refine ⟨↑h_unit.unit⁻¹, c.mem_bicommutant_of_mul (ainfToBPlus_mem_bicommutant (c.φ c.E))
-    h_unit.ne_zero ?_, h_unit.val_inv_mul⟩
-  simp [one_mem]
+lemma exists_bicommutant_mul_phi_E_eq_one : ∃ u ∈ c.bicommutant, u * ainfToBPlus (c.φ c.E) = 1 :=
+  have h : IsUnit (ainfToBPlus (c.φ _)) := ((associated_p_frobEnd_xi.trans
+    ((c.associated_E_xi.map _).map _).symm).map (algebraMap ..)).isUnit (by simp)
+  ⟨↑h.unit⁻¹, by simp [c.mem_bicommutant_of_mul _ h.ne_zero]⟩
 
 /-- Let `ν` in `c.S` have `ξ ∈ (p, ν)` in A_inf, and let `b` be in A_max. For every `M`, the
 extended coordinate at `c.oneIndex` (the one that is the identity on `c.S`) satisfies
