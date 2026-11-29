@@ -286,10 +286,7 @@ the value of `χ` at `a` times the value of `χ` at the conjugate idele `star a`
 lemma QZChar.abelianLift_symmetrise (a : (𝔸f E)ˣ) :
     abelianLift (symmetrise χ) (artinMap Gal(Ω/E) a) =
       abelianLift χ (artinMap Gal(Ω/E) a) * abelianLift χ (artinMap Gal(Ω/E) (star a)) := by
-  obtain ⟨g, hg⟩ := mk_surjective (artinMap Gal(Ω/E) a)
-  -- the Artin symbol of `star a` is the class of `conjGal g`
-  rw [← hg, artinMap_star g hg.symm]
-  simp [symmetrise_val_apply, ofAdd_add]
+  rcases h : artinMap _ a; exact artinMap_star _ h ▸ rfl
 
 end Grunwald
 
@@ -382,14 +379,9 @@ different of `New.QZChar.stepField χ` over `E`. -/
 lemma QZChar.not_dvd_differentIdeal_stepField {u : FinPlace (stepField χ)}
     (h_inertia : ∀ {A : ClosurePlace},
       IsPlaceOver A (u.below E) → inertiaGroup Gal(Ω/E) A ≤ ker (symmetrise χ)) :
-    ¬u.asIdeal ∣ differentIdeal (𝓞 E) (𝓞 (stepField χ)) := by
-  -- Take a place of `Ω` over `u`. Its inertia group lies in the kernel of `symmetrise χ`, which
-  -- cuts out `stepField χ`, so the ramification index of `u` is one.
-  have h_below : IsPlaceOver (placeOver u) (u.below E) := u.isPlaceOver_placeOver.isPlaceOver_below
-  obtain ⟨-, h_unram_of_le, -⟩ :=
-    h_below.ramification_in_tower (ker (symmetrise χ)) u.isPlaceOver_placeOver
-  have h_one : u.asIdeal.ramificationIdx (𝓞 E) = 1 := h_unram_of_le (h_inertia h_below)
-  exact not_dvd_differentIdeal_iff.mpr (ramificationIdx_eq_one_iff.mp h_one)
+    ¬u.asIdeal ∣ differentIdeal (𝓞 E) (𝓞 (stepField χ)) := not_dvd_differentIdeal_iff.2 <|
+  ramificationIdx_eq_one_iff.1 ((u.isPlaceOver_placeOver.isPlaceOver_below.ramification_in_tower _
+  u.isPlaceOver_placeOver).2.1 (h_inertia u.isPlaceOver_placeOver.isPlaceOver_below))
 
 /-- Suppose that `New.QZChar.stepField χ` has degree `p` over `E` and that `New.QZChar.symmetrise χ`
 kills the inertia groups at the places above `p`. Then the trace from the integers of
