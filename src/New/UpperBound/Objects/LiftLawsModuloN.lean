@@ -69,9 +69,7 @@ omit [Fact N.Prime] in
 
 /-- The adele `residueOverN y` is supported on `P`, so the idempotent `idem P` (which is `1` at the
 places of `P` and `0` elsewhere) fixes it. -/
-lemma idem_mul_residueOverN (y : P → ZMod N) : idem P * residueOverN y = residueOverN y := by
-  refine DFunLike.ext _ _ fun w ↦ ?_
-  by_cases hw : w ∈ P <;> simp [hw]
+lemma idem_mul_residueOverN (y : P → ZMod N) : idem P * residueOverN y = residueOverN y := by aesop
 
 variable [WeilData E]
 
