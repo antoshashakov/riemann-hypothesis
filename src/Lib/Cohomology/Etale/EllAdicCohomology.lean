@@ -188,15 +188,9 @@ lemma finite_H_ellAdicCoeff {N : AbFunctor TestRing}
 /-- An equivalence for `𝔽_ℓ`-coefficients induces bijections on `ℓ`-adic cohomology. -/
 lemma IsCohomEquiv.bijective_ellAdicPull {M N : AbFunctor TestRing} {α : M ⟶ N}
     (h_equiv : IsCohomEquiv (locConstCoeff ⟨ZMod ℓ⟩) α) :
-    Bijective (ellAdicPull (ℓ := ℓ) n α) := by
-  obtain ⟨q, h_exact, h_complete⟩ := exists_ellAdicCoeff_modShortExact (ℓ := ℓ)
-  -- Bijective modulo `ℓ` and derived `ℓ`-complete on both sides, so bijective over `ℤ_ℓ`: `of_mod`
-  -- applied to the identity map of coefficients.
-  have hZ : IsCohomEquiv ellAdicCoeff α :=
-    (h_equiv.bij.of_mod (β := 𝟙 (𝟭 _ ⋙ _)) h_exact h_exact rfl (fun m _ ↦ h_complete N m)
-      (h_complete M)).eqv
-  -- `ellAdicPull` is the base change of this map to `ℚ_ℓ`
-  exact map_bijective (f := 1) bijective_id (hZ n)
+    Bijective (ellAdicPull (ℓ := ℓ) n α) := exists_ellAdicCoeff_modShortExact.elim fun _
+  ⟨e, d⟩ ↦ map_bijective (f := 1) bijective_id ((h_equiv.bij.of_mod
+  (β := 𝟙 (𝟭 _ ⋙ _)) e e rfl (by tauto) (d _)).eqv _)
 
 end New.Variety
 
