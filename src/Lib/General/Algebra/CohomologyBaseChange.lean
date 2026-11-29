@@ -91,11 +91,7 @@ lemma baseChangeMap_pull (x : M ⊗[S] H N (moduleCoeff Φ) n) :
     baseChangeMap T M N' Φ' n ((pullₗ β α n).lTensor M x) =
       pullₗ (Φ := Φ ⋙ tensorWith T M) (Φ' := Φ' ⋙ tensorWith T M)
         (whiskerRight β (tensorWith T M)) α n (baseChangeMap T M N Φ n x) := by
-  induction x with
-  | add => simp [*]
-  | tmul m x =>
-    exact (pull_push (ofModuleHom φ β) _ (tensorWith.mk T m Φ) (tensorWith.mk T m Φ')
-      (tensorWith.whiskerLeft_mk_comp_coeffHom β m) α x).symm
+  induction x <;> simp_all; symm; apply pull_push ⟨φ, _⟩; rfl
 
 /-- The Yoneda isomorphism `homReprEquiv`: Hom(ℤ[h_A], K) ≅ K(A), h_A the functor represented by A,
 is natural in K: for a map γ: K → N of functors to abelian groups and x ∈ K(A), pushing along γ the
@@ -103,12 +99,8 @@ class of degree 0 that corresponds to x gives the class that corresponds to γ_A
 sends a morphism to its class in Ext^0. -/
 lemma push_homReprEquiv_symm (γ : K ⟶ N) (A : C) (x : (K.obj A)) :
     push (freeAb (reprBy A)) γ 0 (mk₀ ((homReprEquiv A K).symm x)) =
-      mk₀ ((homReprEquiv A N).symm (γ A x)) := by
-  have h_natural (f : freeAb.obj (reprBy A) ⟶ K) :
-      homReprEquiv A N (f ≫ γ) = γ.app A (homReprEquiv A K f) := rfl
-  have h_comp : (homReprEquiv A K).symm x ≫ γ = (homReprEquiv A N).symm (γ A x) := by
-    simp [AddEquiv.eq_symm_apply, h_natural]
-  exact (mk₀_comp_mk₀ _ _).trans (congrArg mk₀ h_comp)
+      mk₀ ((homReprEquiv A N).symm (γ A x)) := (mk₀_comp_mk₀ ..).trans
+  (congrArg _ ((Equiv.eq_symm_apply _).2 (congrArg _ ((homReprEquiv ..).1.4 x))))
 
 /-- The Yoneda isomorphism Φ(A) ≅ H^0(ℤ[h_A], Φ), as an S-linear map. -/
 noncomputable def HasBaseChange.yonedaEquiv₀ (Φ : C ⥤ ModuleCat S) (A : C) :
@@ -276,10 +268,8 @@ S-algebra maps S ⊗ B → A to the k-algebra maps B → A. Here `pointMap` is t
 the unit, from Hom(S ⊗ B, –) to Hom(B, –) restricted to S-algebras. -/
 lemma pointMap_algBaseChange_unit_bijective (B : CommAlg k) :
     AllBijective fun A : CommAlg S ↦
-      pointMap (Y := restrictAlg k S ⋙ reprBy B) ⟨algBaseChangeAdj.unit B⟩ A :=
-  fun A ↦
-    -- up to universe lifts, this map is the bijection of hom-sets of the adjunction
-    ULift.map_bijective.2 (algBaseChangeAdj.homEquiv B A).bijective
+      pointMap (Y := restrictAlg k S ⋙ reprBy B) ⟨algBaseChangeAdj.unit B⟩ A := fun _ ↦
+  ULift.map_bijective.2 (algBaseChangeAdj.homEquiv ..).bijective
 
 end BaseChangeAdjunction
 
