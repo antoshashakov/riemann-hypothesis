@@ -210,12 +210,8 @@ instance {f : ℕ+} : Module.Finite ℤ_[p] (WittFq f) := by
 /-- Frobenius and the Galois group, acting through the monoid `FrobGal`, map the constants
 `WittFq f` of `Ainf` to constants. -/
 lemma WittFq.exists_smul_algebraMap_eq {f : ℕ+} (m : FrobGal) (c : WittFq f) :
-    ∃ b : WittFq f, m • algebraMap (WittFq f) Ainf c = algebraMap (WittFq f) Ainf b := by
-  -- `m` acts on `Ainf` coordinate by coordinate, through a ring endomorphism of `OFlat`, which
-  -- keeps the relation `t ^ p ^ f = t` that defines `flatFq f`.
-  have h_mem (n : ℕ) : m • (c.coeff n : OFlat) ∈ flatFq f :=
-    (smul_pow' m (c.coeff n : OFlat) (p ^ (f : ℕ))).symm.trans (congrArg _ (c.coeff n).prop)
-  exact ⟨⟨fun n ↦ ⟨m • (c.coeff n : OFlat), h_mem n⟩⟩, rfl⟩
+    ∃ b : WittFq f, m • algebraMap (WittFq f) Ainf c = algebraMap (WittFq f) Ainf b :=
+  ⟨⟨(⟨_, (smul_pow' m ..).symm.trans <| congrArg _ <| c.1 · |>.2⟩)⟩, rfl⟩
 
 /-- Reduction of the coordinates from `flatFq f` to the residue field of `OFlat` is injective on
 Witt vectors. -/
