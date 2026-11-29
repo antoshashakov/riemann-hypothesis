@@ -213,16 +213,8 @@ lemma Hall.mul_apply (c : SimClass k) :
 product `f * h` vanishes in dimensions below `m + n`. -/
 lemma Hall.mul_apply_eq_zero_of_dim_lt {m n : ℕ} (hf : ∀ c : SimClass k, c.dim < m → f c = 0)
     (hh : ∀ c : SimClass k, c.dim < n → h c = 0) (c : SimClass k) (hc : c.dim < m + n) :
-    (f * h) c = 0 := by
-  -- The dimensions of `W` and of the quotient add up to `c.dim < m + n`, so one factor vanishes.
-  rw [Hall.mul_apply]
-  refine finsum_eq_zero_of_forall_eq_zero fun W ↦ ?_
-  have h_dims : finrank k ((Fin c.out.1 → k) ⧸ W.val) + finrank k W.val = c.dim := by
-    rw [W.val.finrank_quotient_add_finrank, Module.finrank_fin_fun]
-  rcases lt_or_ge (finrank k W.val) m with h_lt | h_ge
-  · rw [hf _ (dim_simClassOf.trans_lt h_lt), zero_mul]
-  · have h_quot_lt : finrank k ((Fin c.out.1 → k) ⧸ W.val) < n := by omega
-    rw [hh _ (dim_simClassOf.trans_lt h_quot_lt), mul_zero]
+    (f * h) c = 0 := finsum_eq_zero_of_forall_eq_zero fun W ↦ by
+    grind [W.1.finrank_quotient_add_finrank, simClassOf_out c, dim_simClassOf]
 
 @[simp]
 lemma Hall.add_apply (c : SimClass k) : (f + h) c = f c + h c := rfl
