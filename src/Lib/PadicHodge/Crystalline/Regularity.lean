@@ -369,27 +369,13 @@ include h hs in
 `(toGp s, m)` (`hs`) and `(toGp t, k)` (`ht`), one has `β_{st, m+k} = β_{s,m} β_{t,k}`, where
 `β_{s,m}` is `linearFrob ρ s m`. -/
 lemma linearFrob_mul (ht : IsWeilPair (toGp t) k) :
-    linearFrob ρ (s * t) (m + k) = linearFrob ρ s m * linearFrob ρ t k := by
-  -- Both sides are linear, so it suffices to compare them on `Dpcris ρ`, which spans, by
-  -- `linearFrob_apply`; for this the image of `d` under `t` must lie in `Dpcris ρ` again.
-  refine ext_on h fun d hd ↦ ?_
-  -- Conjugation by `t` keeps elements near `1`, and the image of `d` under `t` is fixed by `g`
-  -- as soon as `d` is fixed by `t⁻¹ * g * t`.
-  have h_conj : Tendsto (fun g ↦ t⁻¹ * g * t) (nearOne Γ) (nearOne Γ) := by
-    simpa [nearOne, tendsto_comap_iff, comp_def] using
-      ((tendsto_comap (f := toGp) (x := nhds 1)).const_mul (toGp t)⁻¹).mul_const (toGp t)
-  have h_mem : tensorAction Bmax (ofAdd k, toGp t) (ρ t) d ∈ Dpcris ρ := by
-    filter_upwards [h_conj.eventually hd] with g hg
-    calc tensorAction Bmax (toGp g) (ρ g) (tensorAction Bmax (ofAdd k, toGp t) (ρ t) d)
-        = tensorAction Bmax (ofAdd k, toGp t) (ρ t)
-            (tensorAction Bmax (toGp (t⁻¹ * g * t)) (ρ (t⁻¹ * g * t)) d) := by
-          rw [tensorAction_gp_eq_tensorAction_frobGal, tensorAction_gp_eq_tensorAction_frobGal,
-            tensorAction_tensorAction, tensorAction_tensorAction]
-          simp [← map_mul, mul_assoc]
-      _ = tensorAction Bmax (ofAdd k, toGp t) (ρ t) d := congrArg _ hg
-  rw [Module.End.mul_apply, linearFrob_apply h (hs.mul ht) hd, linearFrob_apply h ht hd,
-    linearFrob_apply h hs h_mem, tensorAction_tensorAction]
-  simp
+    linearFrob ρ (s * t) (m + k) = linearFrob ρ s m * linearFrob ρ t k :=
+  ext_on h fun d hd ↦ .trans (by simp_all [↓hs.mul,
+  tensorAction_tensorAction]) (linearFrob_apply h hs (linearFrob_apply h
+  ht hd ▸ ((tendsto_comap_iff.2 (by convert (tendsto_comap.const_mul _).mul_const (toGp t) <;>
+  aesop) : Tendsto (t⁻¹ * · * t) (nearOne Γ) _).eventually hd).mono fun g e ↦ .trans (by
+    repeat erw [tensorAction_tensorAction (M := FrobGal)]; simp [← map_mul, mul_assoc])
+  (congrArg _ e))).symm
 
 include h hs in
 /-- For `ρ` potentially crystalline (`h`) and `(toGp s, m)` a Weil pair (`hs`),
