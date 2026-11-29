@@ -65,9 +65,7 @@ variable {G Γ W : Type*} [Group G] [Group Γ] {K : Subgroup G} [AddCommGroup W]
 on which `K` acts by right translation through `χ`. Then `φ (e γ * g * k) = χ k • ρ γ (φ g)`. -/
 lemma levelSpace_smoothFormRep_apply [IsTopologicalGroup G] {φ : SmoothForm e ρ}
     (hφ : φ ∈ levelSpace (smoothFormRep e ρ) K χ) (γ : Γ) (g : G) (k : K) :
-    φ.val (e γ * g * k) = χ k • ρ γ (φ.val g) := by
-  rw [← φ.property.right γ g]
-  exact congrFun (congrArg Subtype.val (hφ k)) (e γ * g)
+    φ.val (e γ * g * k) = χ k • ρ γ (φ.val g) := φ.2.2 .. ▸ congr($(hφ k).1 _)
 
 /-- Let `e : Γ →* G` be a homomorphism, `ρ` a representation of `Γ` on `W` and `χ` a character of
 the subgroup `K`, and let `r` be a system of representatives of the double cosets `e(Γ) \ G / K`.
@@ -430,11 +428,8 @@ lemma hasHeckePolyAt_iff (hw : star w ≠ w) {P : Polynomial ℂ} :
       f ∈ sphericalAt (V.formTranslation κ) w ∧
         ∃ t : ℕ → ℂ, P = heckePoly w.q (Fintype.card n) t ∧
           ∀ j : ℕ, heckeSplit (V.formTranslation κ) hw j f = t j • f := by
-  -- The inclusion of forms in functions commutes with the Hecke operators.
-  have h_map (j : ℕ) : heckeSplit (rightRegular ℂ (Gf E n) (WeylIndex n κ.1 → ℂ)) hw j f.val =
-      (heckeSplit (V.formTranslation κ) hw j f).val :=
-    (map_heckeSplit hw j (V.forms κ).subtype fun _ _ ↦ rfl).symm
-  simp [HasHeckePolyAt, h_map, Subtype.ext_iff]
+  simp [HasHeckePolyAt, Subtype.ext_iff]
+  congr!; exact .symm (map_heckeSplit _ _ (V.forms κ).subtype)
 
 /-- For a split place `w` and an open subgroup `H`, the preimage of `H` under the endomorphism of
 the finite adelic unitary group that replaces the components at `w` and `w̄` by `1`. -/
