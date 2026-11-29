@@ -57,8 +57,7 @@ lemma ratConj_eigenReflection {ε : Prop} {μ : n} (z : GL n E) :
 `GU E n`) on the right, or by a rational `z` on the left with `ℓ` conjugated by `z`. -/
 lemma isSignedFrame_mul_iff (z : GL n E) (hg_GU : g ∈ GU E n) :
     IsSignedFrame (x * g) ℓ ↔ IsSignedFrame (toFinGL z * x) (ratConj z ℓ) :=
-  ⟨fun hx ↦ by simpa [mul_assoc] using hx.mul z (inv_mem hg_GU),
-    fun hx ↦ by simpa [ratConj] using hx.mul z⁻¹ hg_GU⟩
+  ⟨(by simpa [mul_assoc] using ·.mul z (inv_mem hg_GU)), (by simpa [ratConj] using ·.mul z⁻¹ hg_GU)⟩
 
 /-- If the unweighted count `countTerm ε f 1` has finite support, the count with weight `w` is a
 finite sum over that support. For the chosen representative `(xK, y, μ)` of an orbit, the weight is
