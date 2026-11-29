@@ -641,24 +641,10 @@ lemma TestOver.exists_quotient (B : TestOver A) (I : Ideal ((ringOf (𝟭 (TestO
       Surjective π.hom.hom' ∧
       (∀ (E : TestOver A) (f : B ⟶ E),
         ⟨f⟩ ∈ killingMaps (ringOf (𝟭 (TestOver A))) I E → ∃! k : D ⟶ E, π ≫ k = f) ∧
-      I.map π.hom.hom' = ⊥ := by
-  -- `D` is the quotient of `B` by the radical of `I`, a test since the radical is a radical ideal
-  let D : TestOver A :=
-    ⟨CommAlgCat.of A (B.obj ⧸ radical I), B.property.quotient I.radical_isRadical⟩
-  let π : B ⟶ D := ⟨ofHom (Quotient.mkₐ ..)⟩
-  refine ⟨D, π, mk_ker, mk_surjective, fun E f hf ↦ ?_, map_mk_eq_bot_of_le le_radical⟩
-  -- a map to a reduced ring that kills `I` kills its radical, so it factors through `π`
-  have h_kill : I.map ((ringOf (𝟭 (TestOver A))).map f).hom = ⊥ := hf
-  have h_reduced : (⊥ : Ideal ((ringOf (𝟭 (TestOver A))).obj E)).IsRadical :=
-    Ideal.isRadical_bot_iff.2 E.property.isReduced
-  have h_rad : radical I ≤ comap ((ringOf (𝟭 (TestOver A))).map f).hom ⊥ :=
-    (radical_mono (le_comap_of_map_le h_kill.le)).trans (h_reduced.comap _)
-  let k₀ : D ⟶ E := ⟨ofHom (Quotient.liftₐ _ _ h_rad)⟩
-  refine ⟨k₀, rfl, fun k hk ↦ ?_⟩
-  -- maps out of the quotient `D` are determined by their composites with `π`
-  have h_eq : π ≫ k = π ≫ k₀ := hk
-  have h_alg : (π ≫ k).hom.hom = (π ≫ k₀).hom.hom := congrArg (fun u : B ⟶ E ↦ u.hom.hom) h_eq
-  exact hom_ext _ (CommAlgCat.hom_ext (Ideal.Quotient.algHom_ext _ h_alg))
+      I.map π.hom.hom' = ⊥ := ⟨⟨_, B.2.quotient
+  (by aesop_cat)⟩, ⟨ofHom (Quotient.mkₐ ..)⟩, mk_ker, mk_surjective, fun E f k ↦ ⟨⟨ofHom
+  (Quotient.liftₐ _ _ fun _ ⟨n, h⟩ ↦ E.2.3.1 _ ⟨n, by simpa using! le_comap_of_map_le k.le h⟩)⟩,
+  rfl, by rintro _ ⟨⟩; ext ⟨⟩; rfl⟩, map_mk_eq_bot_of_le le_radical⟩
 
 /-- Let `g` be a functor from a category `C` to tests over `A`, `s` a locally constant function
 from Spec of the ring `g(c)` to `ℤ/ℓ`, and `P` a prime of that ring. Then there is `a ∉ P` such that
@@ -857,11 +843,9 @@ variable [NeZero ℓ] [HasFlatValues N]
 `abCoker.π`. -/
 lemma shortExact_nsmul_abCoker :
     ∃ w : (ℓ • 𝟙 N) ≫ abCoker.π (ℓ • 𝟙 N) = 0,
-      ShortComplex.ShortExact ⟨ℓ • 𝟙 N, abCoker.π (ℓ • 𝟙 N), w⟩ := by
-  refine shortExact_of_app (fun c ↦ ?_) (fun _ ↦ eq_zero_iff) fun _ ↦ mk_surjective
-  -- a flat `ℤ`-module is torsion-free, so multiplication by `ℓ ≠ 0` is injective
-  have h_flat : Module.Flat ℤ (N.obj c) := HasFlatValues.flat c
-  exact (HasUniqueDiv.of_isTorsionFree ℤ _).nsmul_right_injective NeZero.out
+      ShortComplex.ShortExact ⟨ℓ • 𝟙 N, abCoker.π (ℓ • 𝟙 N), w⟩ := have := @HasFlatValues.flat
+  shortExact_of_app (fun _ ↦ (HasUniqueDiv.of_isTorsionFree ℤ _).1 NeZero.out)
+                         (fun _ ↦ eq_zero_iff) fun _ ↦ mk_surjective
 
 /-- For a coefficient `M` along `g` and a functor `N` with flat values, pull-back along the quotient
 map `N → N / ℓN` is onto, from the total cohomology of `N / ℓN` to that of `N`, both with
