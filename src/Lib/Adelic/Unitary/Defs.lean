@@ -69,9 +69,7 @@ and the same finite part. -/
 lemma matrix_ext_𝔸 {m n : Type*} {M N : Matrix m n (𝔸 E)}
     (h_inf : ∀ v : InfinitePlace E, M.map (evalInf v) = N.map (evalInf v))
     (h_fin : M.map (RingHom.snd (InfinitePlace E → ℂ) (𝔸f E)) =
-      N.map (RingHom.snd (InfinitePlace E → ℂ) (𝔸f E))) : M = N :=
-  Matrix.ext fun i j ↦
-    Prod.ext (funext fun v ↦ congr_fun₂ (h_inf v) i j) (congr_fun₂ h_fin i j)
+      N.map (RingHom.snd (InfinitePlace E → ℂ) (𝔸f E))) : M = N := by ext <;> simp_all [← ext_iff]
 
 /-- The homomorphism sending g in GL_n(E_w) to the element of GL_n(𝔸_f) with component g at w
 and 1 at the other places. -/
@@ -142,21 +140,12 @@ subgroups of level M_i eventually lie in any given neighbourhood of 1 in GL_n(R)
 lemma eventually_congruenceGL_subset {ι : Type*} {l : Filter ι} {s : Set (GL n R)}
     {M : ι → Submodule O R} (h_small : Tendsto (fun i : ι ↦ (M i : Set R)) l (nhds 0).smallSets)
     (hs : s ∈ nhds (1 : GL n R)) :
-    ∀ᶠ i : ι in l, ∀ g ∈ congruenceGL (M i) id, g ∈ s := by
-  -- Follow `g` along the filter "`g ∈ congruenceGL (M i) id` for `i` far along `l`". The topology
-  -- of `GL n R` is induced by `g ↦ (g, g⁻¹)`, so it suffices that both matrices tend to `1`.
-  let F : Filter (GL n R) := l.bind fun i ↦ 𝓟 {g | g ∈ congruenceGL (M i) id}
-  suffices h_le : F ≤ nhds 1 from h_le hs
-  -- The entries of `g - 1` lie in `M i`, which shrinks to `0`.
-  have h_val : Tendsto (fun g : GL n R ↦ g.val) F (nhds 1) := by
-    refine tendsto_sub_nhds_zero_iff.1 (tendsto_pi_nhds.2 fun a ↦ tendsto_pi_nhds.2 fun b U hU ↦ ?_)
-    exact (h_small.eventually (mem_lift' hU)).mono fun i h_sub g ⟨_, h_entries⟩ ↦
-      h_sub (h_entries a b)
-  -- The congruence subgroups are closed under inversion.
-  have h_inv : Tendsto (fun g : GL n R ↦ g⁻¹) F F := fun U hU ↦
-    l.mem_of_superset hU fun i hi g hg ↦ hi ((congruenceGL (M i) id).inv_mem hg)
-  rw [Units.isInducing_embedProduct.nhds_eq_comap, ← tendsto_iff_comap]
-  exact h_val.prodMk_nhds ((MulOpposite.continuous_op.tendsto _).comp (h_val.comp h_inv))
+    ∀ᶠ i : ι in l, ∀ g ∈ congruenceGL (M i) id, g ∈ s :=
+  have H : (l.bind fun i ↦ 𝓟 (congruenceGL (M i) id).carrier).Tendsto (·.1) (nhds 1) :=
+    tendsto_sub_nhds_zero_iff.1 (tendsto_pi_nhds.2 fun _ ↦ tendsto_pi_nhds.2 fun _ _ u ↦
+    l.3 (h_small (mem_lift' u)) fun _ a _ b ↦ a (b.2 ..))
+  (H.prodMk_nhds fun _ u ↦ l.3 (H (MulOpposite.continuous_op.tendsto _ u))
+    fun _ a ↦ (@a ·⁻¹ ∘ by simp)).le_comap ((nhds_induced ..).ge hs)
 
 end Components
 
@@ -276,10 +265,7 @@ over the finite adeles. The component at `w` of the conjugate transpose of `g` i
 the component of `g` at `u`, carried to `E_w` by the conjugation `conjLoc h : E_u →+* E_w`. -/
 lemma evalAt_star_GL {u w : FinPlace E} (h : star u = w) (g : GL n (𝔸f E)) :
     (GeneralLinearGroup.map (evalAt w) (star g)).val =
-      ((GeneralLinearGroup.map (evalAt u) g).val.map (conjLoc h))ᵀ := by
-  ext i j : 1
-  change evalAt w (star (g j i)) = conjLoc h (evalAt u (g j i))
-  exact evalAt_star_eq_conjLoc h (g j i)
+      ((GeneralLinearGroup.map (evalAt u) g).val.map (conjLoc h))ᵀ := by ext1; apply adeleMap_apply
 
 /-- For finite places with `star u ≠ w`, where `star u` is the complex conjugate place, the
 component at `u` of the conjugate transpose of `singleGL w g` (the adelic matrix with component `g`
