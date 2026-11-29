@@ -251,13 +251,8 @@ instance : IsTotallyComplex (P.E s) := isTotallyComplex_of_algebra P.K _
 
 /-- Two `K`-embeddings of `E` in `ℂ` that induce the same infinite place are equal. -/
 lemma algHom_eq_of_mk_eq {φ ψ : P.E s →ₐ[P.K] ℂ}
-    (h_mk : InfinitePlace.mk φ.toRingHom = InfinitePlace.mk ψ.toRingHom) : φ = ψ := by
-  obtain h_eq | h_conj := mk_eq_iff.1 h_mk
-  · exact AlgHom.toRingHom_injective h_eq
-  · -- Restricted to `K`, this says that the embedding of the imaginary field `K` is real.
-    have h_real : ComplexEmbedding.IsReal (algebraMap P.K ℂ) := RingHom.ext fun x ↦ by
-      simpa using RingHom.congr_fun h_conj (algebraMap P.K (P.E s) x)
-    exact absurd h_real (IsTotallyComplex.complexEmbedding_not_isReal _)
+    (h_mk : InfinitePlace.mk φ.toRingHom = InfinitePlace.mk ψ.toRingHom) : φ = ψ :=
+  (mk_eq_iff.1 h_mk).elim (by grind [AlgHom]) (by simpa using congr($(·).comp (algebraMap P.K _)))
 
 /-- The infinite places of E form a commutative group. The law is transported from Gal(E/K) along
 the bijection that sends g to the place of a fixed embedding of E over K composed with g. -/
