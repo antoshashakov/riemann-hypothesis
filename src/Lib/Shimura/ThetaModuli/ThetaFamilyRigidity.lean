@@ -160,64 +160,23 @@ lemma levelPoints_comp_toFamily (l : ↥D.levelTorsion) :
 
 /-- The class of the line bundle of an object satisfies the identities of `PEL.HasClassLaws`. -/
 lemma hasClassLaws : D.HasClassLaws x.lineBundle.picClass := by
-  -- The class of `x.lineBundle` at a point is that of `X.lineBundle` at its image under the linear
-  -- map `x.isGroupBaseChange.pointEquiv`.
-  refine ⟨fun T u v ↦ ?_, fun T u v ↦ ?_⟩
-  · simpa [lineBundle, x.isGroupBaseChange.atPoint_picClass_pull] using
-      X.class_laws.left (x.isGroupBaseChange.pointEquiv u) (x.isGroupBaseChange.pointEquiv v)
-  · simpa [pairing, lineBundle, x.isGroupBaseChange.atPoint_picClass_pull] using
-      X.class_laws.right (x.isGroupBaseChange.pointEquiv u) (x.isGroupBaseChange.pointEquiv v)
+  apply X.class_laws.imp <;> simp [ParallelogramLaw,
+  pairing, lineBundle, x.isGroupBaseChange.atPoint_picClass_pull] <;> solve_by_elim
 
 /-- For the class of the line bundle of an object, `(β - b) ^ k` is adjoint to `(β̄ - b) ^ k`,
 where `β̄ = star β`: `⟨(β - b) ^ k • y, z⟩ = ⟨y, (β̄ - b) ^ k • z⟩` for the pairing of the class. -/
 lemma pairing_pow_smul_adjoint (b : ℤ) (k : ℕ) {T : Over S} :
     ∀ y z : T ⟶ x.groupScheme,
       x.lineBundle.picClass.pairing ((D.β - b) ^ k • y) z =
-        x.lineBundle.picClass.pairing y ((Star.star D.β - b) ^ k • z) := by
-  -- The tool is `⟨u + w, z⟩ + ⟨u - w, z⟩ = 2 ⟨u, z⟩`
-  -- (`Pic.ParallelogramLaw.pairing_add_add_pairing_sub`). The case `k = 1` follows for all `b` from
-  -- the cases `b = 0` and `b = 1`, and the general case by induction on `k`.
-  set c : Pic x.groupScheme.left := x.lineBundle.picClass
-  have h_par (u w z : T ⟶ x.groupScheme) :
-      c.pairing (u + w) z + c.pairing (u - w) z = 2 • c.pairing u z :=
-    x.hasClassLaws.left.pairing_add_add_pairing_sub u w z
-  -- With `u = 0` the parallelogram law says that the pairing is odd.
-  have h_odd (u z : T ⟶ x.groupScheme) : c.pairing (-u) z = -c.pairing u z :=
-    eq_neg_of_add_eq_zero_right (by simpa [pairing.eq_1 _ 0] using h_par 0 u z)
-  -- The case `k = 1`.
-  have h_adjoint (b : ℤ) (y z : T ⟶ x.groupScheme) :
-      c.pairing ((D.β - b) • y) z = c.pairing y ((star D.β - b) • z) := by
-    -- The defect `F b` satisfies `F (b - 1) + F (b + 1) = 2 F b` by the parallelogram law in each
-    -- argument, and vanishes at `b = 0` and `b = 1`; so it vanishes for all `b`.
-    let F (b : ℤ) : Pic T.left := c.pairing ((D.β - b) • y) z - c.pairing y ((star D.β - b) • z)
-    have h_rec (b : ℤ) : F (b - 1) + F (b + 1) = 2 • F b := by
-      have h_step (a : 𝓞 E) (u w : T ⟶ x.groupScheme) :
-          c.pairing ((a - (b - 1 : ℤ)) • u) w + c.pairing ((a - (b + 1 : ℤ)) • u) w =
-            2 • c.pairing ((a - b) • u) w := by
-        rw [← h_par _ u w, Int.cast_sub, Int.cast_add, Int.cast_one]
-        congr 2 <;> module
-      simp only [F, pairing_comm y, smul_sub, ← h_step]
-      abel
-    -- at `b = 0` this is the adjointness of `β` and `β̄ = 1 - β`
-    have h_law (u v : T ⟶ x.groupScheme) : c.pairing (D.β • u) v = c.pairing u ((1 - D.β) • v) :=
-      (x.hasClassLaws.right u v).left
-    have h_F0 : F 0 = 0 := by simp [F, D.star_beta, h_law]
-    -- at `b = 1` it is the same law with the points exchanged, as the pairing is symmetric and odd
-    have h_F1 : F 1 = 0 := by
-      simp only [F, Int.cast_one, D.star_beta, sub_sub_cancel_left, ← neg_sub 1 D.β, neg_smul]
-      rw [pairing_comm y, h_odd, h_odd, h_law, pairing_comm z, sub_self]
-    have h_all (b : ℤ) : F b = 0 := by
-      induction b using Polynomial.Chebyshev.induct with
-      | zero => exact h_F0
-      | one => exact h_F1
-      | add_two n h_succ h_n =>
-        simpa [add_assoc, one_add_one_eq_two, h_n, h_succ] using h_rec (n + 1)
-      | neg_add_one n h_n h_succ => simpa [h_n, h_succ] using h_rec (-n)
-    exact sub_eq_zero.mp (h_all b)
-  intro y z
-  induction k generalizing y z with
-  | zero => simp
-  | succ k ih => rw [pow_succ, mul_smul, ih, h_adjoint, pow_succ', mul_smul]
+        x.lineBundle.picClass.pairing y ((Star.star D.β - b) ^ k • z) :=
+  k.rec (by simp) fun k h y z ↦ by
+  rw [pow_succ, mul_smul, h, pow_succ', mul_smul]
+  generalize b = b, (_ : 𝓞 E) • z = z
+  induction b using
+    Polynomial.Chebyshev.induct <;> simp_all [D.star_beta, sub_smul, add_smul, two_smul,
+    ← sub_sub, ← sub_add, x.hasClassLaws.2] <;> grind [x.hasClassLaws.1.pairing_add_add_pairing_sub,
+    sub_add_cancel, pairing_comm, neg_sub, x.hasClassLaws.2 z y, sub_smul, one_smul, by
+    simpa [pairing.eq_1 _ 0] using x.hasClassLaws.1.pairing_add_add_pairing_sub (y - y)]
 
 /-! ### Pull-backs of objects -/
 
@@ -253,11 +212,9 @@ lemma lineBundle_pow_eq_pull (m : ℕ) :
 
 /-- The level points of the pull-back `x'` are the pull-backs of those of `x`. -/
 lemma levelPoints_eq_pullSection (l : ↥D.levelTorsion) :
-    x'.levelPoints l = h.isGroupBaseChange.pullSection (x.levelPoints l) := by
-  -- both lie over the level point of the family, and over `S'`
-  refine ext (x'.isGroupBaseChange.isPullback.hom_ext ?_ (by simp))
-  simp [↓levelPoints_comp_toFamily, ← h, ← h.comp_toFamily,
-    h.isGroupBaseChange.pullSection_comp_assoc]
+    x'.levelPoints l = h.isGroupBaseChange.pullSection (x.levelPoints l) :=
+  ext (x'.isGroupBaseChange.1.hom_ext (by simp [↓levelPoints_comp_toFamily,
+  ← h, ← h.comp_toFamily, h.isGroupBaseChange.pullSection_comp_assoc]) (by simp))
 
 end IsPullbackAlong
 
