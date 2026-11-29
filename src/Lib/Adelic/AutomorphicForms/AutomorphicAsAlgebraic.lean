@@ -79,9 +79,7 @@ namespace Space
 /-- The coefficient of a translated algebraic form is the translated coefficient:
 `algFormCoeff` turns `algFormRep κ e a` into right translation by `(1, a)`. -/
 lemma algFormCoeff_algFormRep (L : (WeylIndex n κ → ℂ) →ₗ[ℂ] ℂ) (a : Gf E n) (g : G E s) :
-    algFormCoeff s L (algFormRep κ e a φ) g = algFormCoeff s L φ (g * (1, a)) := by
-  -- The archimedean component is unchanged, and `algFormRep` translates `φ` on the right by `a`.
-  simp [algFormCoeff_apply]
+    algFormCoeff s L (algFormRep κ e a φ) g = algFormCoeff s L φ (g * (1, a)) := by aesop
 
 variable (φ) in
 /-- Let V be standard and φ an algebraic form of weight (κ, e) (so its stabiliser under right
