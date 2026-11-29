@@ -107,11 +107,7 @@ lemma twistedNorm_mem {K : Subgroup G} (τ : G → G) (p : ℕ) (hK : ∀ k ∈ 
 carries twisted norms for `τ` to twisted norms for `σ`. -/
 lemma map_twistedNorm {σ : M → M} {τ : Γ → Γ} (e : Γ →* M)
     (h_comm : ∀ δ : Γ, e (τ δ) = σ (e δ)) (p : ℕ) :
-    ∀ δ : Γ, e (twistedNorm τ p δ) = twistedNorm σ p (e δ) := by
-  intro δ
-  -- `e` intertwines every iterate of the two maps, hence each factor of the product.
-  have h_iterate (i : ℕ) : e (τ^[i] δ) = σ^[i] (e δ) := Function.Semiconj.iterate_right h_comm i δ
-  simp only [twistedNorm, map_list_prod, List.map_map, Function.comp_def, h_iterate]
+    ∀ δ : Γ, e (twistedNorm τ p δ) = twistedNorm σ p (e δ) := by induction p with simp_all
 
 /-- Splitting off the first factor of the twisted norm, for the monoid endomorphism `τ`. -/
 lemma twistedNorm_succ' (δ : M) : twistedNorm τ (p + 1) δ = δ * τ (twistedNorm τ p δ) := by
