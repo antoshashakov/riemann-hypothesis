@@ -441,11 +441,8 @@ lemma gal_smul_letterProj (x : L.Ambient) :
 /-- φ^l sends ω(i)⁻¹ to ω(j)⁻¹, where j is the image of i under the l-th power of i ↦ i^p. -/
 lemma phi_pow_smul_letterTeich :
     φ ^ l • (k.letterTeich i⁻¹).val = k.letterTeich ((k.letterFrob ^ l) i)⁻¹ := by
-  -- `φ ^ l` raises the Teichmüller lift `letterTeich i⁻¹` to the power `p ^ l`, as `letterFrob ^ l`
-  -- does with `i`. We use `erw`, as `frobEnd` is `x ↦ x ^ p` only up to unfolding.
-  erw [phi_pow_smul, k.letterFrob.coe_pow, pow_iterate, map_pow, k.S.coe_pow, Subtype.coe_mk,
-    map_teichmuller]
-  simp
+  erw [phi_pow_smul, k.letterFrob.coe_pow,
+  pow_iterate, map_pow, k.S.coe_pow, Subtype.coe_mk, map_teichmuller]; simp
 
 /-- The projector to the letter i takes values in the part at the letter i. -/
 lemma letterProj_mem_letterPart : L.letterProj i x ∈ letterPart i :=
@@ -471,10 +468,8 @@ lemma gal_smul_mem_letterPart : g • x ∈ letterPart i ↔ x ∈ letterPart i 
 the letter whose `p ^ a`-th power is i. -/
 lemma phi_pow_smul_mem_letterPart_iff :
     φ ^ a • x ∈ letterPart i ↔ x ∈ letterPart (i.stepBack a) := by
-  have h_comm (y : L.Ambient) :
-      φ ^ a • L.letterProj (i.stepBack a) y = L.letterProj i (φ ^ a • y) := by
-    simpa using smul_letterProj (phi_pow_smul_letterTeich (l := a) (i := i.stepBack a)) y
-  simp [mem_letterPart_iff_letterProj, ← h_comm, smul_left_cancel_iff]
+  simp [mem_letterPart_iff_letterProj,
+  ← Equiv.apply_symm_apply .. ▸ smul_letterProj phi_pow_smul_letterTeich, smul_left_cancel_iff]
 
 /-! ### Small facts on the Kisin module and the constants -/
 
@@ -511,11 +506,8 @@ noncomputable def basisValues : L.Functional →ₗ[BdR] Fin (Module.finrank ℤ
 (e_l) of L. -/
 lemma ainfLattice_eq_span_basis :
     L.ainfLattice = span Ainf
-      (Set.range (DiagTensor.mk 1 ∘ finBasis ℤ_[p] (Rep.of (overZp L.ρ)))) := by
-  -- the vectors `1 ⊗ t` are the `ℤ_[p]`-span of those with `t` in the basis
-  rw [← span_span_of_tower ℤ_[p], range_comp, ← map_span, Module.Basis.span_eq, Submodule.map_top,
-    LinearMap.coe_range]
-  rfl
+      (Set.range (DiagTensor.mk 1 ∘ finBasis ℤ_[p] (Rep.of (overZp L.ρ)))) :=
+  .trans (by simp [range_comp]; rfl) (span_span_of_tower ℤ_[p] ..)
 
 /-! ### Invariant functionals and their conjugates -/
 
@@ -537,14 +529,10 @@ noncomputable def conjForm (μ : L.Functional) (g : Γ) : L.Functional :=
   ⟨⟨fun x ↦ (toGp g)⁻¹ • μ (inr g • x), by simp⟩, by simp [smul_distrib_smul]⟩
 
 /-- An invariant functional commutes with `Γ'` on all of `L.fracSpan`. -/
-lemma form_gal_smul (hμ : μ ∈ L.forms) (hx : x ∈ L.fracSpan) : μ (g • x) = g • μ x := by
-  obtain ⟨_, γ, rfl⟩ := g
-  -- `conjForm μ γ` and `μ` agree on `1 ⊗ L` by invariance, hence on `L.fracSpan`.
-  have h_values : basisValues (conjForm μ γ) = basisValues μ := by
-    funext l
-    simp [basisValues, hμ _]
-  have h_conj : conjForm μ γ x = μ x := apply_eq_of_mem_fracSpan _ _ h_values hx
-  exact inv_smul_eq_iff.1 h_conj
+lemma form_gal_smul (hμ : μ ∈ L.forms) (hx : x ∈ L.fracSpan) : μ (g • x) = g • μ x :=
+  have ⟨_, _, rfl⟩ := g
+  inv_smul_eq_iff.1
+    (apply_eq_of_mem_fracSpan (conjForm ..) _ (funext (by simp [basisValues, hμ _])) hx)
 
 /-- The A_inf-span of the `1 ⊗ y`, y in L, is stable under ℤ × Γ. -/
 lemma smul_mem_ainfLattice : x ∈ L.ainfLattice → m • x ∈ L.ainfLattice := fun hx ↦
@@ -559,15 +547,9 @@ multiplication by the n-th power (n ∈ ℤ) of its image `phiInvToBdR a (frobE 
 φ^{-a}. -/
 lemma valueAt_frobEUnit_zpow_smul :
     ∀ x : L.Ambient,
-      valueAt a μ (k.frobEUnit b ^ n • x) = phiInvToBdR a (k.frobE b) ^ n * valueAt a μ x := by
-  -- Replace `x` by `frobEUnit b ^ (-n).toNat • x`, so that only natural powers of `frobEUnit b`
-  -- remain.
-  refine (MulAction.surjective (k.frobEUnit b ^ (-n).toNat)).forall.2 ?_
-  cases n with
-  | ofNat n => simp [frobEUnit_pow_smul]
-  | negSucc n =>
-    -- `↓`: `smul_smul` must join the unit and its inverse before `frobEUnit_pow_smul` applies.
-    simp [↓smul_smul, frobEUnit_pow_smul]
+      valueAt a μ (k.frobEUnit b ^ n • x) = phiInvToBdR a (k.frobE b) ^ n * valueAt a μ x :=
+  (MulAction.surjective
+  (k.frobEUnit b ^ (-n).toNat)).forall.2 (by cases n <;> simp [↓smul_smul, frobEUnit_pow_smul])
 
 lemma mk_one_mem_ainfLattice (t : Rep.of (overZp L.ρ)) : no_index (.mk 1 t) ∈ L.ainfLattice :=
   subset_span ⟨t, rfl⟩
