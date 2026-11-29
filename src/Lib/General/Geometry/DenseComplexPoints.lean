@@ -117,21 +117,11 @@ lemma pointFn_ext {Z : Type} {X : Scheme} {ξ : Z → (Spec (CommRingCat.of ℂ)
     (hg : IsRegularOn g U)
     (h_agree : ∀ z : Z, LandsIn (ξ z) U → f (CommRingCat.of ℂ) (ξ z) = g (CommRingCat.of ℂ) (ξ z))
     (A : CommRingCat) (t : Spec A ⟶ X) (ht : LandsIn t U) :
-    f A t = g A t := by
-  obtain ⟨h_red, h_dense⟩ := hξ
-  -- On `U` both `f` and `g` are given by sections of the structure sheaf.
-  obtain ⟨s, hs⟩ := hf.exists_ofSection
-  obtain ⟨s', hs'⟩ := hg.exists_ofSection
-  suffices h_eq : s - s' = 0 by rw [← hs A t ht, ← hs' A t ht, sub_eq_zero.1 h_eq]
-  by_contra hs_ne
-  -- On a reduced scheme a nonzero section is invertible on a nonempty open set.
-  have h_nonempty : (X.basicOpen (s - s') : Set X).Nonempty := by
-    simpa [nonempty_iff_ne_empty] using hs_ne
-  -- By density some `ξ z` lies in it: there `s - s'` is a unit, but `f` and `g` agree.
-  obtain ⟨z, hz⟩ := h_dense.exists_mem_open (X.basicOpen (s - s')).isOpen h_nonempty
-  have hz_U : LandsIn (ξ z) U := (landsIn_iff_mem.2 hz).mono (X.basicOpen_le _)
-  exact ((landsIn_basicOpen hz_U _).1 (landsIn_iff_mem.2 hz)).ne_zero
-    (by simp [hs _ _ hz_U, hs' _ _ hz_U, h_agree z hz_U])
+    f A t = g A t :=
+  by_contra fun _ ↦ have ⟨_, x⟩ := hξ.2.exists_mem_open (X.basicOpen (hf.exists_ofSection.choose -
+    hg.exists_ofSection.choose)).2 (by simp [nonempty_iff_ne_empty, hξ.1]; grind)
+  by grind [landsIn_iff_mem.2 x, landsIn_basicOpen, ofSection_eq, LandsIn.mono, X.basicOpen_le,
+    isUnit_iff_ne_zero]
 
 /-- Let `e z` be complex points of the `S`-scheme `X` over the points `η z` of `S`, with `X` reduced
 and the `e z` dense. Two morphisms over `S` from `X` to a separated `G` that agree at every `e z`
