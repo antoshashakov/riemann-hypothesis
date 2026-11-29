@@ -258,10 +258,7 @@ theorem U.principalMinor_coe_inv : principalMinor ↑g⁻¹ p = conj (principalM
 principal minor on `p`. -/
 theorem U.principalMinor_compl :
     principalMinor g (fun i : n ↦ ¬p i) = g.val.val.det * conj (principalMinor g p) := by
-  -- Jacobi's identity for `g⁻¹`, whose minor on `p` is the conjugate of that of `g`.
-  have h_inv : principalMinor (g.val.val : Matrix n n ℂ)⁻¹ p = conj (principalMinor g p) := by
-    rw [← coe_units_inv, ← InvMemClass.coe_inv, principalMinor_coe_inv]
-  rw [← h_inv, jacobi_complementary_minor g.val.det_ne_zero, mul_div_cancel₀ _ g.val.det_ne_zero]
+  simp [↓← principalMinor_coe_inv, jacobi_complementary_minor, g.1.det_ne_zero, field]
 
 theorem norm_det_le_norm_pow : ‖x.det‖ ≤ ‖x‖ ^ card n := by
   simpa using norm_principalMinor_le_pow (x := x) (p := fun _ ↦ True)
@@ -370,10 +367,7 @@ theorem U.norm_inv : ‖g⁻¹.val.val‖ = ‖g.val.val‖ := by
 /-- For a hermitian involution `J` in positive dimension, every element of `U J`, the group of `g`
 with `gᴴ * J * g = J`, has operator norm at least `1`. -/
 theorem U.one_le_norm [Nonempty n] : 1 ≤ ‖g.val.val‖ := by
-  refine (one_le_sq_iff₀ (norm_nonneg _)).1 ?_
-  calc
-    (1 : ℝ) = ‖g⁻¹.val.val * g.val.val‖ := by simp
-    _ ≤ ‖g.val.val‖ ^ 2 := (norm_mul_le _ _).trans_eq (by rw [norm_inv g, pow_two])
+  simpa [← pow_two, ↓norm_inv] using norm_mul_le g⁻¹.1.1 g
 
 end UnitaryNorm
 
