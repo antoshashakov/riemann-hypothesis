@@ -196,12 +196,8 @@ def toAlgebraic : AlgHeckeChar E :=
 
 /-- The algebraic character made from `ν` is unramified at `w` if the tame part of `ν` is trivial at
 `w` and at `w̄` (the section hypotheses `hψ_w`, `hψ_star`). -/
-lemma charUnramifiedAt_toAlgebraic : CharUnramifiedAt (h.toAlgebraic k j).val.fst w := by
-  -- The three factors `baseChange ν`, `υ` and the absolute value are each trivial on a local unit
-  -- `u`.
-  intro u hu
-  ext
-  simp [toAlgebraic, h.charUnramifiedAt hψ_w hψ_star u hu, charUnramifiedAt_upsilon w u hu, hu]
+lemma charUnramifiedAt_toAlgebraic : CharUnramifiedAt (h.toAlgebraic k j).val.fst w :=
+  fun _ _ ↦ by ext; simp [toAlgebraic, h.charUnramifiedAt .., charUnramifiedAt_upsilon .., *]
 
 end AutChar.HasWeight
 
