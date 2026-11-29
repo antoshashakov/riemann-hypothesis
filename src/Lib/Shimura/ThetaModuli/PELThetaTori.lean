@@ -502,17 +502,8 @@ lemma dualLattice_inf_latticeOver_top
 
 /-- Multiplication by an integer of `E` maps the period lattice into itself. -/
 lemma intAction_mem_periodLattice (c : 𝓞 E) :
-    ∀ l ∈ x.periodLattice, x.intAction c l ∈ x.periodLattice := by
-  intro l hl
-  obtain ⟨y, hy, rfl⟩ := mem_classLattice.mp hl
-  -- `x.intAction c` sends the image of `y` to the image of `c • y`, and `c • y` is again integral.
-  have h_image : x.intAction c (x.realEquiv (toRealVectors y)) = x.periodPoint (c • y) := by
-    simp [intAction, ← toRealVectors_smul]
-  have h_class : frameTorsionClass g (c • y) ∈ (⊥ : AddSubgroup (AdelicTorsion E D.Index)) := by
-    rw [AddSubgroup.mem_bot] at hy ⊢
-    rw [map_smul, hy, smul_zero]
-  rw [h_image]
-  exact x.mem_latticeOver.mpr h_class
+    ∀ l ∈ x.periodLattice, x.intAction c l ∈ x.periodLattice :=
+  forall_mem_image.2 (by simp_all [intAction, ← toRealVectors_smul])
 
 /-- For `m ≠ 0`, `m • u` lies in the lattice over `S` exactly when `u` lies in the lattice over the
 classes that multiplication by `m` sends into `S`. -/
