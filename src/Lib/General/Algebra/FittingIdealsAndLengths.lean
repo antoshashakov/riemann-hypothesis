@@ -481,27 +481,14 @@ lemma mul_det_mem_fittingIdeal {r : R} {v : ι → R} (h_smul : r • v ∈ N) {
 This is a case of the inclusion `Fitt(M') * Fitt(M'') ≤ Fitt(M)` for an exact sequence
 `M' → M → M'' → 0`: here `M' = R / (r)` maps to `M = R^ι / N` by `1 ↦ v`. -/
 lemma fittingIdeal.mul_mem_of_smul_mem {r : R} {v : ι → R} (h_smul : r • v ∈ N) :
-    ∀ d ∈ fittingIdeal (N ⊔ R ∙ v), r * d ∈ fittingIdeal N := by
-  -- Each row of `B` is a combination of `v` and of elements of `N`. Expand `det B` in the rows.
-  refine (span_le (p := comap (.mulLeft R r) (fittingIdeal N))).2
-    (Set.forall_mem_image.2 fun B hB ↦ ?_)
-  change r * det B ∈ fittingIdeal N
-  have h_comb (i : ι) :
-      ∃ c : (ι → R) →₀ R, ↑c.support ⊆ (N : Set (ι → R)) ∪ {v} ∧ ∑ w ∈ c.support, c w • w = B i :=
-    mem_span_set.1 (by simpa only [← N.sup_span] using hB i)
-  choose c hc h_row using h_comb
-  have h_expand :
-      det B = ∑ s ∈ Fintype.piFinset fun i ↦ (c i).support, (∏ i, c i (s i)) * det (of s) := by
-    -- The determinant is multilinear in the rows.
-    change detRowAlternating.toMultilinearMap B = _
-    rw [← funext h_row, MultilinearMap.map_sum_finset]
-    exact Finset.sum_congr rfl fun s _ ↦ det_mul_column (fun i ↦ c i (s i)) s
-  rw [h_expand, Finset.mul_sum]
-  -- In each term, every row of `s` lies in `N` or equals `v`.
-  refine sum_mem fun s hs ↦ ?_
-  rw [mul_left_comm]
-  exact Ideal.mul_mem_left _ _
-    (mul_det_mem_fittingIdeal h_smul fun i ↦ hc i (Fintype.mem_piFinset.1 hs i))
+    ∀ d ∈ fittingIdeal (N ⊔ R ∙ v), r * d ∈ fittingIdeal N :=
+  span_le (p := comap (.mulLeft R r) (fittingIdeal N)).2 fun _ ⟨B, hB, e⟩ ↦ by
+  choose c k H using mem_span_set.1 ∘' (N.sup_span ▸ hB)
+  erw [← e, ← funext H, det, MultilinearMap.map_sum_finset]
+  exact sum_mem fun s m ↦ (det_mul_column ..).symm.subst (smul_mem _ _ (by_contra fun u ↦
+    u ((fittingIdeal N).smul_mem r (subset_span ⟨s, fun i ↦ by_contra fun k ↦
+    u (subset_span ⟨update s i (r • s i), by simp_all [Set.subset_def, det]; grind [zero_mem,
+    detRowAlternating.map_eq_zero_of_eq s]⟩), rfl⟩))))
 
 /-- Let `I` be a finite ordered set of indices. Suppose that for each `j ∈ I`, every submodule
 `K ≥ N` that contains the `v i` with `i ∈ I`, `i < j` also contains `r j • v j`. Then there is
