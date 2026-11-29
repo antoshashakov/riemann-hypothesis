@@ -452,15 +452,8 @@ lemma ReadsAt.pairWeil_localDatum_of_mem_stdLevel (r : ReadsAt A π) (hφ : φ �
 /-- Acting on the datum by a pair `p` translates the theta integral on the right by `p.1`; the
 component `p.2` in the group integrated over has no effect. -/
 lemma thetaIntegral_pairWeil (p : G E s × G E s') (g : G E s) :
-    thetaIntegral S T α β (pairWeil S T α β p f) g = thetaIntegral S T α β f (g * p.1) := by
-  -- `thetaIntegral` is the lift of the constant function `1` for the kernel with its two groups
-  -- swapped; `lift_equivariant` moves `p.1` to the argument, and translating `1` by `p.2` changes
-  -- nothing.
-  have h_lift :
-      lift (pairThetaKer S T α β).swap f (fun _ : G E s' ↦ 1) (g * p.1) =
-        lift (pairThetaKer S T α β).swap (pairWeil S T α β (p.1, p.2) f) (fun _ : G E s' ↦ 1) g :=
-    (pairThetaKer S T α β).swap.lift_equivariant (isAutomorphic_const T 1) f p.2 p.1 g
-  simpa [lift, thetaIntegral, pairTheta] using h_lift.symm
+    thetaIntegral S T α β (pairWeil S T α β p f) g = thetaIntegral S T α β f (g * p.1) :=
+  by simpa [lift] using! ((pairThetaKer ..).swap.lift_equivariant (isAutomorphic_const _ 1) ..).symm
 
 /-! ### Automorphy, and data that satisfy the growth bound -/
 
@@ -485,16 +478,8 @@ locally constant of compact support and vanishes off the right invertible matric
 `New.Exchange.IsTargetBounded`. -/
 lemma ReadsAt.isTargetBounded (r : ReadsAt A π) [Nontrivial F] (hv : IsSchwartzVector v)
     (hφ : φ ∈ schwartzBruhat fun x : Matrix n' n F ↦ HasLeftInv xᵀ) :
-    IsTargetBounded S T (localDatum S T v φ r) := by
-  -- `pairTheta_decay_of_onto` bounds `‖θ (g, h)‖ * height h ^ N` by
-  -- `C * fockMoment M v * height g ^ B`; take `N = 0` and the trivial characters.
-  have h_onto (y : n' × n → 𝔸f E) (hy : φ ((vecToMatrix y).map π) ≠ 0) :
-      HasLeftInv ((vecToMatrix y).map π)ᵀ :=
-    hφ.2.2 hy
-  obtain ⟨B, M, C, h_decay⟩ :=
-    pairTheta_decay_of_onto S T 1 1 π r.disjoint_star (r.isSchwartzBruhat hφ) h_onto 0
-  refine ⟨B, C * (Fock.fockMoment M v).toReal, fun α β g h ↦ ?_⟩
-  -- The characters only contribute a factor of modulus one to the kernel.
-  simpa [pairWeil, pairTheta, Circle.norm_coe] using h_decay v g h (hv M)
+    IsTargetBounded S T (localDatum S T v φ r) :=
+  (pairTheta_decay_of_onto S T 1 1 π r.1 (r.isSchwartzBruhat hφ) (fun _ ↦ @hφ.2.2 _) 0).imp
+  fun _ ⟨_, _, h⟩ ↦ ⟨_, by simpa [pairWeil, pairTheta, hv _] using h v⟩
 
 end New.Exchange
