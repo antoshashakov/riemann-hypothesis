@@ -309,11 +309,7 @@ lemma weylRep_entry_mem {κ : T → ℕ → ℕ} {e : T → ℤ} (A : Subring R)
 /-- The component at the infinite place w of the rational embedding of γ, as a matrix, is γ with
 the embedding Φ_w chosen by the CM type applied to its entries. -/
 lemma stdSpace_ratEmbed_apply (w : NumberField.InfinitePlace E) :
-    (((stdSpace E n).ratEmbed γ).1 w).val.val = (Φ w).mapMatrix γ := by
-  -- `erw`: the rational embedding is a composite of equivalences, and the subtype literal it
-  -- produces only matches `Subtype.coe_mk` after unfolding them.
-  erw [Subtype.coe_mk]
-  aesop
+    (((stdSpace E n).ratEmbed γ).1 w).val.val = (Φ w).mapMatrix γ := by erw [Subtype.coe_mk]; aesop
 
 /-- On the definite space `New.stdSpace`, γ acts by `New.weylRep` at the family of matrices
 Φ_τ(γ̄). -/
