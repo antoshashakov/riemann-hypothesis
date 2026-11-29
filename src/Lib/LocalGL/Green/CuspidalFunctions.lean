@@ -274,18 +274,10 @@ power of `P`. -/
 lemma charpoly_eq_pow_of_isNilpotent {P : k[X]} (hP_irred : Irreducible P) (hP_monic : Monic P)
     (h_nilp : IsNilpotent (aeval g P)) :
     charpoly g = P ^ (finrank k V / P.natDegree) := by
-  -- `charpoly g` divides `(charpoly P(g)).comp P`, and `charpoly P(g) = X ^ finrank k V`
-  have h_dvd : charpoly g ∣ P ^ finrank k V := by
-    -- `↓`: `aeval_algHom_apply` has to act before `toMatrixAlgEquiv` is unfolded
-    simpa [↓aeval_algHom_apply, toMatrixAlgEquiv, h_nilp.charpoly_eq_X_pow_finrank] using
-      charpoly_dvd_charpoly_aeval_comp (Y := g.toMatrixAlgEquiv (finBasis k V)) P
-  -- a monic divisor of a power of the prime `P` is a power of `P`; compare degrees
-  obtain ⟨j, -, hj⟩ : ∃ j ≤ finrank k V, Associated (charpoly g) (P ^ j) :=
-    (dvd_prime_pow hP_irred.prime _).mp h_dvd
-  have h_eq : charpoly g = P ^ j :=
-    eq_of_monic_of_associated (charpoly_monic g) (hP_monic.pow j) hj
-  have h_deg : finrank k V = j * P.natDegree := by rw [← charpoly_natDegree g, h_eq, natDegree_pow]
-  rw [h_eq, h_deg, Nat.mul_div_cancel _ hP_irred.natDegree_pos]
+  have := charpoly_dvd_charpoly_aeval_comp (Y := g.toMatrixAlgEquiv (finBasis ..)) P
+  simp_all [↓aeval_algHom_apply, toMatrixAlgEquiv, h_nilp.charpoly_eq_X_pow_finrank]
+  grind [charpoly_natDegree, natDegree_pow, Nat.mul_div_left, dvd_prime_pow hP_irred.prime,
+    eq_of_monic_of_associated, charpoly_monic, Monic.pow]
 
 /-- Let `F` be a cuspidal element of `Hall k`, the complex-valued functions on similarity classes of
 endomorphisms of finite-dimensional `k`-spaces. Cuspidal means that the average of `F` over block
