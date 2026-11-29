@@ -348,15 +348,9 @@ additive on idempotent partitions (`New.Variety.HasPartitions`) for the rings `R
 `R[1/p]`. -/
 lemma hasZariskiDescent_genericOver {C : Type 1} [Category C] (Θ : C ⥤ PadicTest) {F : AbFunctor C}
     (h : HasPartitions (Θ ⋙ ringFunctor) F) :
-    HasZariskiDescent (Θ ⋙ genericOver ⋙ forget₂ (CommAlg k) CommRingCat) F := by
-  -- The two hypotheses of `HasPartitions.hasZariskiDescent` for `R → R[1/p]`: the map is injective,
-  -- and elements of `R[1/p]` are associated to elements of `R`, which are comparable for
-  -- divisibility after cutting along an idempotent.
-  exact h.hasZariskiDescent
-    ⟨_, fun _ _ g ↦
-      CommRingCat.hom_ext (RingHom.ext fun x ↦ (mapGeneric_algebraMap (Θ.map g) x).symm)⟩
-    (fun c ↦ eq_zero_of_algebraMap_genericRing (Θ c))
-    fun X ↦ (Θ.obj X).isTest.isComparableRing_of_associated exists_associated_localization
+    HasZariskiDescent (Θ ⋙ genericOver ⋙ forget₂ (CommAlg k) CommRingCat) F := h.hasZariskiDescent
+  ⟨_, by intros; ext; symm; apply mapGeneric_algebraMap⟩ (eq_zero_of_algebraMap_genericRing <|
+  Θ ·) fun _ ↦ (PadicTest.isTest _).isComparableRing_of_associated exists_associated_localization
 
 namespace thickeningOver
 
