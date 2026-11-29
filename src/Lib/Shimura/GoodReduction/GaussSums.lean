@@ -181,15 +181,8 @@ lemma multiplier_eq_exp (h : IsHermitianAction L B F β) :
 
 /-- Hermitian data stay hermitian data when `B` is multiplied by a positive integer `m`. -/
 lemma nsmul (h : IsHermitianAction L B F β) {m : ℕ} (hm : m ≠ 0) :
-    IsHermitianAction L (m • B) F β := by
-  refine ⟨h.map_mem, fun x y ↦ ?_, fun x hx ↦ ?_, fun a x y ↦ ?_,
-    (h.isAppellHumbert.nsmul m).le_dualLattice, h.star_eq_one_sub⟩
-  · -- `m • B` is hermitian
-    simp [← h.conj_symm]
-  · -- `m • B` is positive definite
-    simp [hm.pos, h.pos x hx]
-  · -- `F (star a)` is adjoint to `F a` for `m • B`
-    simp [h.adjoint]
+    IsHermitianAction L (m • B) F β := by use h.1, ?_, ?_, ?_,
+  (h.isAppellHumbert.nsmul _).le_dualLattice, h.6 <;> simp_all [← h.2, hm.pos, h.3, h.4]
 
 end
 
