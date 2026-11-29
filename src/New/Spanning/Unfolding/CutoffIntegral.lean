@@ -72,13 +72,8 @@ lemma enorm_besselKernel (y : InfinitePlace E → 𝔰.G₁) :
     ‖S.besselKernel side γ y‖ₑ =
       (∏ v : InfinitePlace E, ‖(S.besselSystem v).besselFn side (y v)‖ₑ) *
         ∏ v : InfinitePlace E, ‖(S.besselSystem v).besselFn side (((S.ratToInf γ)⁻¹ * y) v)‖ₑ := by
-  -- Square both sides: the sum over pairs of tuples of indices of the squared coordinates factors
-  -- as a product over the places, for each of the two tensor factors.
-  simp only [enorm]
-  norm_cast
-  rw [← sq_eq_sq₀ zero_le zero_le]
-  simp [EuclideanSpace.nnnorm_eq, besselKernel, besselFn, mul_pow, ← Finset.prod_pow, sum_prod_type,
-    prod_sum, sum_mul_sum]
+  simp [enorm]; norm_cast; simp [← sq_eq_sq₀, PiLp.nnnorm_eq_of_L2, besselKernel, besselFn,
+    mul_pow, ← Finset.prod_pow, Fintype.sum_prod_type, Fintype.prod_sum, Fintype.sum_mul_sum]
 
 /-- The norm of the amplitude `∫ β_c(y) β_c'(γ⁻¹ y) W(y) ⊗ W(γ⁻¹ y)^* dy` is at most the integral of
 the norm of its integrand. -/
