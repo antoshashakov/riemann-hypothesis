@@ -427,38 +427,6 @@ lemma adeleMap_gal_pow (i : ℕ) :
     adeleMap (σ : L →+* L) ^ i = adeleMap (↑(σ ^ i) : L →+* L) := by
   induction i with aesop (add simp [pow_add, AlgEquiv.aut_one])
 
-/-- Let `a` and `b` be finite adeles of `L` that solve `u * σ x = x`, where `σ` acts through
-`New.adeleMap`. Then some solution `c` divides both: at each place take whichever of `a`, `b` has
-the larger valuation. -/
-lemma exists_dvd_dvd_mul_adeleMap_eq {a b : 𝔸f L} (ha : u * adeleMap (σ : L →+* L) a = a)
-    (hb : u * adeleMap (σ : L →+* L) b = b) :
-    ∃ c : 𝔸f L, c ∣ a ∧ c ∣ b ∧ u * adeleMap (σ : L →+* L) c = c := by
-  let c : 𝔸f L := b + idem {w | v (b w) ≤ v (a w)} * (a - b)
-  have c_apply (w : FinPlace L) : c w = if v (b w) ≤ v (a w) then a w else b w := by
-    by_cases h : v (b w) ≤ v (a w) <;> simp [c, h]
-  have dvd_of_le {x : 𝔸f L} (hx : ∀ w : FinPlace L, v (x w) ≤ v (c w)) : c ∣ x := by
-    obtain ⟨y, -, hy⟩ := exists_eq_mul_iff_v_le.mpr hx
-    exact ⟨y, hy⟩
-  have ha_le (w : FinPlace L) : v (a w) ≤ v (c w) := by grind
-  have hb_le (w : FinPlace L) : v (b w) ≤ v (c w) := by simp [c_apply, apply_ite]
-  refine ⟨c, dvd_of_le ha_le, dvd_of_le hb_le, DFunLike.ext _ _ fun w ↦ ?_⟩
-  have haw : u w * adeleMap (σ : L →+* L) a w = a w := by rw [← finAdele_mul_apply, ha]
-  have hbw : u w * adeleMap (σ : L →+* L) b w = b w := by rw [← finAdele_mul_apply, hb]
-  change u w * adeleMap (σ : L →+* L) c w = c w
-  by_cases hw : u w = 0
-  · -- both `a` and `b`, hence `c`, vanish at a zero of `u`
-    have ha_zero : a w = 0 := by rw [← haw, hw, zero_mul]
-    simp [c_apply, hw, ha_zero, show b w = 0 by rw [← hbw, hw, zero_mul]]
-  · rw [adeleMap_apply (σ : L →+* L) rfl] at haw hbw ⊢
-    -- Since `σ` preserves valuations, the choice at `w` agrees with that at the pullback of `w`.
-    have h_choice : v (b w) ≤ v (a w) ↔
-        v (b (FinPlace.comap (σ : L →+* L) w)) ≤ v (a (FinPlace.comap (σ : L →+* L) w)) := by
-      rw [← haw, ← hbw]
-      simp [zero_lt_iff, hw, v_locMap_eq_of_surjective (σ : L →+* L) rfl σ.surjective]
-    rw [c_apply, c_apply, if_congr h_choice rfl rfl]
-    split_ifs
-    exacts [haw, hbw]
-
 /-- Hilbert's Theorem 90 for finite ideles. Let `σ ∈ Gal(L/K)` have order `n`, and let the finite
 adele `u` of `L` have norm `∏_{i < n} σ ^ i u = 1`. Then `u * σ c = c` for some invertible finite
 adele `c`. -/
