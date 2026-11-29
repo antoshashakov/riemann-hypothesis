@@ -930,10 +930,8 @@ def finMultiplier (g : Gf E ι) : ℂ := glMultiplier g.val
 /-- Let `g` be in the finite adelic unitary group `Gf E ι`, that is, `g` is in `GL_ι(𝔸_f)` with
 `gᴴ g = 1`. The multiplier `Δ_f` (`finMultiplier`, which is `glMultiplier` of the underlying matrix)
 satisfies `Δ_f g⁻¹ = conj (Δ_f g)`, the complex conjugate of `Δ_f g`. -/
-lemma finMultiplier_inv (g : Gf E ι) : finMultiplier g⁻¹ = conj (finMultiplier g) := by
-  -- The inverse of a unitary matrix is its conjugate transpose.
-  have h_inv : g⁻¹.val = star g.val := Units.ext (U.inv_val_eq_conjTranspose g)
-  rw [finMultiplier, h_inv, glMultiplier_star, finMultiplier]
+lemma finMultiplier_inv (g : Gf E ι) : finMultiplier g⁻¹ = conj (finMultiplier g) :=
+  .trans congr(glMultiplier $(Units.ext (U.inv_val_eq_conjTranspose g))) glMultiplier_star
 
 /-- The multiplier is `1` on the stabiliser `stdLevel E ι` of the standard lattice. -/
 lemma finMultiplier_eq_one_of_mem {k : Gf E ι} (hk : k ∈ stdLevel E ι) : finMultiplier k = 1 := by
