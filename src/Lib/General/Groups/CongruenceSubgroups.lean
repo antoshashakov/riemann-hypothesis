@@ -311,8 +311,6 @@ abbrev USign (ε : n → ℤˣ) := U (signMatrix ε)
 variable {J : Matrix n n R}
 
 lemma mem_U {g : GL n R} : g ∈ U J ↔ g.valᴴ * J * g = J := .rfl
-
--- An element of a unitary group is read as its matrix.
 instance : CoeOut (U J) (Matrix n n R) := ⟨(·.val.val)⟩
 
 namespace U
@@ -422,11 +420,8 @@ omit [IsTopologicalRing R] [ContinuousStar R] in
 those of the identity matrix is closed. -/
 lemma isClosed_of_entries_eq_one {H : Subgroup (U J)} {p : n → n → Prop}
     (hH : ∀ {g : U J}, g ∈ H ↔ ∀ i j : n, p i j → (g : Matrix n n R) i j = (1 : Matrix n n R) i j) :
-    IsClosed (H : Set (U J)) := by
-  -- The `(i, j)` entry is continuous and constant on `H`, hence also on its closure.
-  refine isClosed_of_closure_subset fun g hg ↦ hH.mpr fun i j hij ↦ ?_
-  exact EqOn.closure (f := fun k : U J ↦ (k : Matrix n n R) i j) (fun k hk ↦ hH.mp hk i j hij)
-    (by fun_prop) continuous_const hg
+    IsClosed (H : Set (U J)) := isClosed_of_closure_subset
+  fun _ ↦ (hH.2 fun _ _ e ↦ EqOn.closure (fun _ ↦ (hH.1 · _ _ e)) (by fun_prop) (by fun_prop) ·)
 
 /-- For invertible J over a Hausdorff topological commutative ring with continuous involution,
 the map sending an element of the unitary group U(J) to its matrix is a closed embedding. -/
