@@ -373,11 +373,8 @@ lemma IsUniformiser.ordRat_eq_one (L : IsLocalGalois Γ k A) {π : kˣ} (h : IsU
   simpa using (h.valuation_pow_eq_zpow_iff_mul_ordRat_eq L 1 1).mp (by simpa using h_val)
 
 lemma IsLocalGalois.exists_isUniformiser (L : IsLocalGalois Γ k A) :
-    ∃ π : kˣ, IsUniformiser A π.val := by
-  have h_dvr : IsDiscreteValuationRing (valRingBelow k A) := L.isDiscreteValuationRing
-  obtain ⟨π, hπ⟩ := h_dvr.exists_irreducible
-  exact ⟨.mk0 (π : k) (by simpa using hπ.ne_zero),
-    isUniformiser_iff_irreducible.mpr ⟨π.property, hπ⟩⟩
+    ∃ π : kˣ, IsUniformiser A π.val := have := L.5
+  this.exists_irreducible.rec (⟨.mk0 · (by aesop), isUniformiser_iff_irreducible.2 ⟨_, ·⟩⟩)
 
 lemma IsLocalGalois.ordRat_eq_zero (L : IsLocalGalois Γ k A) {x : DiscreteUnits Ω} :
     ordRat k A x = 0 ↔ A x.toMul = 1 := by
@@ -400,12 +397,8 @@ variable {Γ k : Type*} {Ω : Type w} [Group Γ] [TopologicalSpace Γ] [Field k]
 /-- The order `q = residueCard k A` of the residue field of `O = A ∩ k` lies in the maximal ideal
 of `A`: its valuation `A q` is less than `1`. -/
 lemma valuation_residueCard_lt_one : A (residueCard k A) < 1 := by
-  -- The order of the residue field is the index of the maximal ideal, and kills `1` modulo it.
-  -- `residueCard k A` is the order of `O ⧸ maximalIdeal O`, which is this index by definition.
-  have h_index : (maximalIdeal (valRingBelow k A)).toAddSubgroup.index = residueCard k A := rfl
-  have h_mem : (residueCard k A : valRingBelow k A) ∈ maximalIdeal (valRingBelow k A) := by
-    simpa [h_index] using (maximalIdeal (valRingBelow k A)).toAddSubgroup.nsmul_index_mem 1
-  simpa using (Valuation.mem_maximalIdeal_iff k (A.valuation.comap (algebraMap k Ω))).mp h_mem
+  simpa [↓Valuation.mem_maximalIdeal_iff]
+  using! (maximalIdeal (valRingBelow k A)).toAddSubgroup.nsmul_index_mem 1
 
 variable (k A) in
 /-- For fields `k` and `k'` inside `Ω`, at the valuation subring `A`: the number `e` is the
