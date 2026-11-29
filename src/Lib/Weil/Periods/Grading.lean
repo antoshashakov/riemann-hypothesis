@@ -449,10 +449,8 @@ lemma formAdjoint_apply (y : Matrix ι' ι (𝔸 E)) (a : ι) (b : ι') :
     V.formAdjoint V' y a b =
       gradedGram Y.indexEquiv N⁻¹ a (Y.stringReversal a) *
         star (y (Y'.stringReversal b) (Y.stringReversal a)) *
-        gradedGram Y'.indexEquiv N (Y'.stringReversal b) b := by
-  -- The entry is that of the row `a` of `J⁻¹ yᴴ` times `J'`.
-  change ((V.J⁻¹.map toAdele * yᴴ) a ᵥ* V'.J.map toAdele) b = _
-  simp [Y'.vecMul_J_apply, Y.J_inv_eq_gradedGram, map_gradedGram_mul_apply]
+        gradedGram Y'.indexEquiv N (Y'.stringReversal b) b :=
+  (Y'.vecMul_J_apply ..).trans (by simp [Y.J_inv_eq_gradedGram, map_gradedGram_mul_apply])
 
 /-! ### The Bessel subgroup and its projection to U(X) -/
 
