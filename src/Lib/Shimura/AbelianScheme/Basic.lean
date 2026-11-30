@@ -353,17 +353,8 @@ omit [AddObj B] in
 lemma locallyOfFinitePresentation_left [hB : LocallyOfFiniteType B.hom]
     [h : LocallyOfFinitePresentation A.hom] :
     LocallyOfFinitePresentation f.left := by
-  -- On affine opens `V ≤ f ⁻¹ U`: `Γ(V)` is finitely presented and `Γ(U)` of finite type over `R`,
-  -- so `Γ(V)` is finitely presented over `Γ(U)`.
-  rw [← f.w] at h
-  refine ⟨fun {U} hU {V} hV hVU ↦ ?_⟩
-  have hV_pres : ((f.left ≫ B.hom).appLE ⊤ V le_top).hom.FinitePresentation :=
-    LocallyOfFinitePresentation.finitePresentation_appLE (f.left ≫ B.hom) (isAffineOpen_top _) hV
-      le_top
-  have hU_type : (B.hom.appLE ⊤ U le_top).hom.FiniteType :=
-    LocallyOfFiniteType.finiteType_appLE B.hom (isAffineOpen_top _) hU le_top
-  rw [← f.left.appLE_comp_appLE B.hom ⊤ U V le_top hVU] at hV_pres
-  exact hV_pres.of_comp_finiteType _ hU_type
+  solve_by_elim (maxDepth := 20) [(f.1.appLE_comp_appLE ..
+  ▸ (f.w ▸ h).1 .. :).of_comp_finiteType, hB.1, isAffineOpen_top]
 
 /-- The pull-back of an affine morphism `f` along a point `Spec C ⟶ Y` is `Spec` of a ring map
 `C ⟶ P`. -/
