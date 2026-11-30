@@ -29,11 +29,8 @@ open Matrix Finset Fintype AddChar Function
 /-- An additive character `ψ` sends a finite sum to the product of its values on the terms. -/
 lemma AddChar.map_sum_eq_prod {ι A M : Type*} [AddCommMonoid A] [CommMonoid M]
     (ψ : AddChar A M) (s : Finset ι) (f : ι → A) :
-    ψ (∑ i ∈ s, f i) = ∏ i ∈ s, ψ (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih => rw [sum_insert hi, prod_insert hi, map_add_eq_mul, ih]
+    ψ (∑ i ∈ s, f i) = ∏ i ∈ s, ψ (f i) :=
+  map_prod ψ.toMonoidHom (Multiplicative.ofAdd ∘ f) s
 
 namespace New
 
