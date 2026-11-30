@@ -203,14 +203,8 @@ lemma sum_minor_eq_mul_det (t : Matrix (Fin (d + 1)) (Fin (d + 1)) c.baseAlg)
       f i * t.det := by
   -- Replacing column `i` of `t` by `t *ᵥ f`, the column of ones, multiplies the determinant by
   -- `f i`; the left side is the Laplace expansion of the new determinant along column `i`.
-  have h_col : (fun j ↦ ∑ l, f l • t j l) = fun _ ↦ (1 : c.baseAlg) := by
-    ext j
-    simpa [dotProduct, mul_comm] using h j
-  have h_scale : (t.updateCol i fun _ ↦ 1).det = f i * t.det := by
-    rw [← h_col, t.det_updateCol_sum i f, smul_eq_mul]
-  rw [← h_scale, Matrix.det_succ_column _ i]
-  refine sum_congr rfl fun j _ ↦ ?_
-  simp [submatrix_updateCol_succAbove]
+  simpa [Matrix.det_succ_column _ i, ← dotProduct.eq_1, dotProduct_comm f, h] using
+    t.det_updateCol_sum i f
 
 /-- The map (v, l_1, …, l_d) ↦ det(l_1, …, l_d)·ω(v), on points with d witnesses for
 `New.Variety.jouanolouRel` f, kills boundaries. This is the induced map on the cokernel. -/
