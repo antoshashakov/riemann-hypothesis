@@ -480,7 +480,6 @@ lemma IsIwahoriEigen.exists_isExponent {B : ρ →ₗ⋆[ℂ] ρ →ₗ[ℂ] ℂ
   -- Evaluation at `y` is a nonzero `ξ`-eigenfunctional on `S`, so `S` contains a `ξ`-eigenform
   -- (`exists_eigenvector_of_functional`).
   obtain ⟨hy₀, hy_fix, hy_eig⟩ := h_eig
-  have hB_pos : ∀ z : ρ, z ≠ 0 → 0 < B z z := hB.1
   let W : Submodule ℂ ρ := levelSpace ρ.ρ proIwahori
   let S : Submodule ℂ (Dual ℂ W) := ((cyclicSpan ρ.ρ x).submoduleOf W).map (B.domRestrict₁₂ W W)
   have h_stable (t : dominantTorus) : ∀ φ ∈ S, (iwahoriHeckeHom ρ t).dualMap φ ∈ S := by
@@ -489,25 +488,11 @@ lemma IsIwahoriEigen.exists_isExponent {B : ρ →ₗ⋆[ℂ] ρ →ₗ[ℂ] ℂ
     ext
     simp [hB.adjoint_eq_inv, hB.compactMean_adjoint, ← hB.compactMean_adjoint w, iwahoriHeckeHom,
       LinearMap.domRestrict₁₂_apply]
-  let ev : Dual ℂ W →ₗ[ℂ] ℂ := .applyₗ ⟨y, hy_fix⟩
-  have ev_ne : ¬S ≤ ev.ker := fun h ↦ (hB_pos y hy₀).ne' (h ⟨⟨y, hy_fix⟩, hy, rfl⟩)
-  have ev_eig (t : dominantTorus) (φ : Dual ℂ W) :
-      ev ((iwahoriHeckeHom ρ t).dualMap φ) = ξ t * ev φ := by
-    have h_U : iwahoriHeckeHom ρ t ⟨y, hy_fix⟩ = (ξ t : ℂ) • ⟨y, hy_fix⟩ :=
-      Subtype.ext (hy_eig _ t.prop)
-    show φ (iwahoriHeckeHom ρ t ⟨y, hy_fix⟩) = ξ t * φ ⟨y, hy_fix⟩
-    rw [h_U, map_smul, _root_.smul_eq_mul]
-  -- the operators `iwahoriHeckeHom ρ t` commute, and so do their duals
-  have h_comm (s t : dominantTorus) (φ : Dual ℂ W) (_ : φ ∈ S) :
-      (iwahoriHeckeHom ρ s).dualMap ((iwahoriHeckeHom ρ t).dualMap φ) =
-        (iwahoriHeckeHom ρ t).dualMap ((iwahoriHeckeHom ρ s).dualMap φ) := by
-    ext z
-    simp only [LinearMap.dualMap_apply]
-    simp only [← End.mul_apply, ← map_mul, mul_comm]
-  obtain ⟨_, ⟨w, hw, rfl⟩, hw₀, hw_eig⟩ :=
-    exists_eigenvector_of_functional _ h_stable h_comm ev ev_ne ev_eig
-  have hw_ne : (w : ρ) ≠ 0 := fun h ↦ by simp_all
-  refine ⟨w, hw, (hB_pos w hw_ne).ne', fun t ht z ↦ ?_⟩
+  obtain ⟨_, ⟨w, hw, rfl⟩, hw₀, hw_eig⟩ := exists_eigenvector_of_functional _ h_stable
+    (fun _ _ l _ ↦ congr(l ∘ₗ $((Commute.all ..).map (iwahoriHeckeHom ρ))))
+    (.applyₗ ⟨y, hy_fix⟩) (fun h ↦ (hB.1 y hy₀).ne' (h ⟨⟨y, hy_fix⟩, hy, rfl⟩))
+    fun t l ↦ (l.congr_arg (Subtype.ext (hy_eig _ t.2))).trans (l.2 ..)
+  refine ⟨w, hw, (hB.1 w fun h ↦ by simp_all).ne', fun t ht z ↦ ?_⟩
   simpa [← hB.compactMean_adjoint, iwahoriHeckeHom, LinearMap.domRestrict₁₂_apply] using
     LinearMap.congr_fun (hw_eig ⟨t, ht⟩) ⟨_, compactMean_mem_levelSpace z⟩
 
