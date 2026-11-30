@@ -651,15 +651,8 @@ def Variety.UniversalFamily.datumPoint (𝔪 : (𝓞 E)⁰) (a : ModuliPoint E D
 image in the base Z and the same projection to `X.total` for every i in κ. -/
 lemma fibrePower_ext_iff {t t' : T ⟶ (X.fibrePower κ).left} :
     t = t' ↔
-      t ≫ (X.fibrePower κ).hom = t' ≫ (X.fibrePower κ).hom ∧ ∀ i : κ, t ≫ proj i = t' ≫ proj i := by
-  refine ⟨fun h ↦ by simp [h], ?_⟩
-  rintro ⟨h_hom, h_proj⟩
-  -- Maps with the same base point are maps over the base into a product, which agree when all
-  -- their projections agree.
-  have h_over :
-      (homMk t h_hom : Over.mk (t' ≫ (X.fibrePower κ).hom) ⟶ X.fibrePower κ) = homMk t' :=
-    Pi.hom_ext _ _ fun i ↦ OverMorphism.ext (by simpa using h_proj i)
-  exact congrArg (fun f ↦ f.left) h_over
+      t ≫ (X.fibrePower κ).hom = t' ≫ (X.fibrePower κ).hom ∧ ∀ i : κ, t ≫ proj i = t' ≫ proj i :=
+  ⟨by lia, (congr($(show homMk (U := .mk _) t ·.1 = homMk t' by aesop).1))⟩
 
 variable {t : Spec ⟨O⟩ ⟶ (X.fibrePower (NonzeroTorsion 𝔪 D.Index ⊕ Fin ν)).left}
   {b : ModuliPoint E D.Index ν} {J : Sort _} [Finite J] {γ : J → (𝓞 E)⁰ × GUPlus E D.Index}
