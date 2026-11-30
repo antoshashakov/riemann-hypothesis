@@ -156,11 +156,7 @@ export RealComplexForm (pullForm pullForm_apply_apply riemannForm thetaShift the
 /-- A form B with B(u, v) = B(v, u) is complex linear in both arguments, hence holomorphic. -/
 @[fun_prop]
 lemma differentiable_of_symm (h_symm : ∀ u v : V, B u v = B v u) : Differentiable ℂ B :=
-  -- `B` is complex linear in the second argument, hence by symmetry in the first.
-  have h_smul (c : ℂ) (u : V) : B (c • u) = c • B u := by
-    ext v
-    rw [h_symm (c • u) v, map_smul, h_symm v u, _root_.smul_apply]
-  ({ B with map_smul' := h_smul } : V →L[ℂ] V →L[ℂ] ℂ).differentiable
+  { B with map_smul' := by aesop }.differentiable
 
 @[fun_prop, local simp]
 lemma differentiable_thetaShift {f : V → ℂ} (hf : Differentiable ℂ f) :
