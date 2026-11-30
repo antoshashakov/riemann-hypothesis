@@ -551,8 +551,7 @@ lemma isLocalRetraction_ofSplitPlace (n : Type*) [Fintype n] [DecidableEq n] {w 
 /-- If no place of `T` lies in `S` or in its conjugate, the elements supported on `S ∪ S̄` are
 trivial at the places of `T`. -/
 lemma Gf.supportedOn_le_trivialOn (H : ∀ w ∈ T, w ∉ S ∧ star w ∉ S) :
-    supportedOn n S ≤ trivialOn n T :=
-  biInf_mono H
+    supportedOn n S ≤ trivialOn n T := biInf_mono H
 
 /-- Let `T` avoid `S ∪ S̄`, and let the level `K` be maximal at the places above `T ∪ T̄`. Then
 there is a set `Y` of places of `E` with these properties. (a) The places of `E'` above `T ∪ T̄`
