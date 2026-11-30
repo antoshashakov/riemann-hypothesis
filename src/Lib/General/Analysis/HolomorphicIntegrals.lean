@@ -484,18 +484,9 @@ equals √π Γ(s − 1/2)/Γ(s) · (Im z)^{−(2s−1)}. -/
 lemma New.lintegral_norm_add_rpow (z : ℂ) {s : ℝ} (hz : 0 < z.im) (hs : 1 / 2 < s) :
     ∫⁻ t : ℝ, ENNReal.ofReal (‖z + t‖ ^ (-2 * s)) =
       ENNReal.ofReal (√π * Gamma (s - 1 / 2) / Gamma s * z.im ^ (-(2 * s - 1))) := by
-  -- After the shift by `z.re` the integrand is `(z.im ^ 2 + t ^ 2)⁻¹ ^ s`.
-  have shift (t : ℝ) : ‖z + ↑(t - z.re)‖ ^ (-2 * s) = (z.im ^ 2 + t ^ 2)⁻¹ ^ s := by
-    simp (disch := positivity) [rpow_neg, rpow_mul, Complex.norm_eq_sqrt_sq_add_sq, add_comm,
-      inv_rpow]
-  rw [← lintegral_sub_right_eq_self _ z.re]
-  simp_rw [shift]
-  rw [lintegral_inv_add_rpow (pow_pos hz 2) hs sq_nonneg (by bound)]
-  have im_pow : (1 / z.im ^ 2) ^ (s - 1 / 2) = z.im ^ (-(2 * s - 1)) := by
-    rw [one_div, inv_rpow (by positivity), ← rpow_natCast_mul hz.le, ← rpow_neg hz.le]
-    norm_num [mul_sub]
-  rw [← sqrt_eq_rpow π, im_pow]
-  ring_nf
+  convert! (lintegral_add_left_eq_self _ z.re).trans (lintegral_inv_add_rpow
+  (pow_pos hz 2) hs sq_nonneg (by bound)) using 2 <;> simp (disch := bound) [field, ↓rpow_sub,
+  ↓← sqrt_eq_rpow, ↓rpow_neg_eq_inv_rpow, rpow_mul, add_comm, Complex.norm_eq_sqrt_sq_add_sq]
 
 /-- For a square matrix C over ℂ and a row vector y, |det (C⋆C + (yC)⋆(yC))| = |det C|² (1 + |y|²),
 where ⋆ is the conjugate transpose. The hypothesis det C ≠ 0 is not used. -/
