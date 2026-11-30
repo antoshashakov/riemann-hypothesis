@@ -302,14 +302,8 @@ omit [Algebra.IsAlgebraic K Ω] in
 over some prime `u` of `L` above `v`, for `Ω / L` algebraic. -/
 lemma IsPlaceOver.exists_above [Algebra.IsAlgebraic L Ω] :
     ∃ u : FinPlace L, IsPlaceOver A u ∧ u.below K = v := by
-  -- The norm of `v` is nonzero and of value below `1`, so `A` lies over some place `u` of `L`.
-  -- `↓`: `map_ne_zero` applies before simp unfolds the casts.
-  have h_ne : algebraMap K Ω (absNorm v.asIdeal : 𝓞 K) ≠ 0 := by simp [↓map_ne_zero]
-  have h_val : A.valuation (algebraMap K Ω (absNorm v.asIdeal : 𝓞 K)) < 1 :=
-    (h _).mpr (absNorm_mem _)
-  obtain ⟨u, hu⟩ : ∃ u : FinPlace L, IsPlaceOver A u :=
-    exists_isPlaceOver_of_val_ne_one L h_ne h_val.ne
-  exact ⟨u, hu, hu.isPlaceOver_below.unique h⟩
+  grind [exists_isPlaceOver_of_val_ne_one L (by simp [↓map_ne_zero])
+  ((h _).2 (absNorm_mem _)).ne, → isPlaceOver_below, unique]
 
 /-- The Galois group acts transitively on the places over `v`: if `A` lies over `v` (the section
 hypothesis `h : IsPlaceOver A v`) and so does `A'`, then `g • A = A'` for some `g` in `Γ`. Here
