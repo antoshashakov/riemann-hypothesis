@@ -417,31 +417,19 @@ variable {ℓ : ℕ} [ThePrime ℓ] {R Γ : Type} [CommRing R] [PadicIntegerRing
 /-- There is a `ℤ_[ℓ]`-linear form `f` on `R` such that `(φ, x) ↦ f (φ x)` is a perfect pairing
 over `ℤ_[ℓ]` between the `R`-dual of the lattice `L` and `L`. -/
 lemma Selmer.exists_perfect_pairing :
-    ∃ f : Dual ℤ_[ℓ] R, Bijective ((restrictScalarsₗ ℤ_[ℓ] R L R ℤ_[ℓ]).compr₂ f) := by
-  -- The `ℤ_[ℓ]`-dual `D` of `R` is a free `R`-module of rank one; take a generator for `f`.
-  let D : Type := Dual ℤ_[ℓ] R
-  let instModuleD : Module R D := compHom (R := Rᵈᵐᵃ) D (algebraMap R Rᵐᵒᵖ)
-  have smul_apply (o : R) (y : D) (x : R) : (o • y) x = y (o * x) := rfl
-  have h_tower : IsScalarTower ℤ_[ℓ] R D := ⟨by aesop⟩
-  have h_finite : Module.Finite R D := Finite.right ℤ_[ℓ] R D
-  -- a nonzero `o` divides a nonzero `k` of `ℤ_[ℓ]`, and `k` acts injectively on `D`
-  have h_torsion_free : IsTorsionFree R D := ⟨fun o ho ↦ by
-    obtain ⟨c, k, hk, hc⟩ : ∃ (c : R) (k : ℤ_[ℓ]), k ≠ 0 ∧ k • (1 : R) = o * c :=
-      Algebra.IsAlgebraic.exists_smul_eq_mul ℤ_[ℓ] 1 ho.ne_zero
-    exact .of_mul (a := c) fun y ↦ by simp [mul_comm, ← hc, hk]⟩
-  have h_rank : finrank R D = finrank R R := by
-    simpa [finrank_linearMap, finrank_pos.ne', D] using finrank_mul_finrank ℤ_[ℓ] R D
-  let t : D ≃ₗ[R] R := .ofFinrankEq D R h_rank
-  -- `ψ ↦ f ∘ ψ` has the inverse `l ↦ (x ↦ t (o ↦ l (o • x)))`
-  let inv (l : L →ₗ[ℤ_[ℓ]] ℤ_[ℓ]) : L →ₗ[R] R := t.toLinearMap ∘ₗ
-    { toFun x := l ∘ₗ .smulRight LinearMap.id x
-      map_add' := by simp [DFunLike.ext_iff, D]
-      map_smul' := by simp [DFunLike.ext_iff, D, smul_apply, smul_smul, mul_comm, -smul_eq_mul] }
-  -- `t.symm o` is `o` times the generator `t.symm 1`
-  have h_gen (o x : R) : t.symm o x = t.symm 1 (o * x) := by simp [← smul_apply, ← map_smul]
-  refine ⟨t.symm 1, bijective_iff_has_inverse.2 ⟨inv, fun ψ ↦ ?_, fun l ↦ LinearMap.ext fun x ↦ ?_⟩⟩
-  · simp [inv, D, ← t.eq_symm_apply, DFunLike.ext_iff, h_gen (ψ _), mul_comm]
-  · simpa [inv, D] using (h_gen (t (l ∘ₗ .smulRight LinearMap.id x)) 1).symm
+    ∃ f : Dual ℤ_[ℓ] R, Bijective ((restrictScalarsₗ ℤ_[ℓ] R L R ℤ_[ℓ]).compr₂ f) :=
+  let D := Dual ℤ_[ℓ] R
+  let := compHom (R := Rᵈᵐᵃ) D (algebraMap R Rᵐᵒᵖ)
+  have e o y x : (o • y : D) x = y (o * x) := rfl
+  have : IsScalarTower ℤ_[ℓ] R D := ⟨by aesop⟩
+  have := Finite.right ℤ_[ℓ] R D
+  have : IsTorsionFree R D := ⟨fun o ho ↦ (Algebra.IsAlgebraic.exists_smul_eq_mul ℤ_[ℓ] 1
+    ho.ne_zero).elim fun c ⟨k, n, e⟩ ↦ .of_mul (a := c) fun _ ↦ by simp [mul_comm, ← e, n]⟩
+  have t : D ≃ₗ[R] R := .ofFinrankEq _ _ (by
+    simpa [finrank_linearMap, finrank_pos.ne', D] using finrank_mul_finrank ℤ_[ℓ] R D)
+  by refine ⟨applyₗ (1 : R) ∘ₗ ↑t.symm.1, Equiv.bijective ⟨_, (t.1 ∘ₗ ⟨⟨fun x ↦ · ∘ₗ smulRight id
+    x, ?_⟩, ?_⟩), ?_, ?_⟩⟩ <;> intro <;> simp [e, smul_smul, mul_comm, D, -smul_eq_mul, ←
+    t.eq_symm_apply, ext_iff]
 
 /-- The crystalline cocycles Z_f(L), Z_f(L') (`crysCocycles`) of two potentially crystalline
 lattices in duality `b` have complementary sizes: the orders of Z_f(L) / ℓᵐ Z_f(L) and Z_f(L') / ℓᵐ
