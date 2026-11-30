@@ -72,8 +72,7 @@ def spanOn (D : Set G) : Submodule k k[G] := span k (of k G '' D)
 variable {k} {a b : k[G]} {W : Type*} [AddCommGroup W] [Module k W]
 
 lemma asAlgebraHom_eq_sum_support (π : Representation k G W) :
-    π.asAlgebraHom a = ∑ g ∈ a.coeff.support, a.coeff g • π g :=
-  rfl
+    π.asAlgebraHom a = ∑ g ∈ a.coeff.support, a.coeff g • π g := rfl
 
 /-- The linear map `k[G] → k[G / K]` sending `∑ a_g [g]` to `∑ a_g [gK]`. It is written as the
 action of the group ring element on the basis vector of the trivial coset. -/
