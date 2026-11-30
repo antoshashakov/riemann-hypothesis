@@ -111,10 +111,7 @@ def traceOne : E := (1 - j⁻¹) / 2
 
 /-- The element ȷ of the Weil data is nonzero, since Im τȷ > 0 at every infinite place τ. -/
 @[grind .]
-lemma j_ne_zero : (j : E) ≠ 0 := by
-  intro hj
-  obtain ⟨w⟩ : Nonempty (InfinitePlace E) := inferInstance
-  simpa [hj] using im_pos w
+lemma j_ne_zero : (j : E) ≠ 0 := by cases ‹_›; aesop
 
 end WeilData
 
