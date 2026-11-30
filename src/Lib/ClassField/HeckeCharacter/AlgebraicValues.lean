@@ -358,16 +358,9 @@ lemma exists_baseChangeAlgebraic_apply_eq (h : μ.HasWeight e ψ) (u : unitary (
 `|σ (μ u)| = 1` for every ring homomorphism `σ : ℂ → ℂ`. -/
 lemma norm_map_eq_one [h : μ.HasWeight e ψ] (u : unitary (𝔸 E)) (hu : (u : 𝔸 E).fst = 1)
     {F : Type*} [FunLike F ℂ ℂ] [RingHomClass F ℂ ℂ] (σ : F) :
-    ‖σ (μ.val u)‖ = 1 := by
-  obtain ⟨y, -, h_val⟩ := h.exists_baseChangeAlgebraic_apply_eq u hu
-  have h_sum (τ : E →+* ℂ) : h.baseChangeAlgebraic.val.snd.toAdd τ +
-      h.baseChangeAlgebraic.val.snd.toAdd (star τ) = 0 := by
-    obtain ⟨h_pos, h_neg⟩ := h.baseChangeAlgebraic_exponent (InfinitePlace.mk τ)
-    obtain h_eq | h_eq : Φ (InfinitePlace.mk τ) = τ ∨ star (Φ (InfinitePlace.mk τ)) = τ :=
-      InfinitePlace.mk_eq_iff.1 (mk_Φ _) <;>
-    · rw [← h_eq]
-      simp [h_pos, h_neg]
-  simpa [h_val] using h.baseChangeAlgebraic.norm_map_eq_sqrt_finIdeleAbs_zpow y h_sum (σ : ℂ →+* ℂ)
+    ‖σ (μ.val u)‖ = 1 := (h.exists_pow_eq_prod u hu).elim fun _ ⟨n, _, _,
+  H⟩ ↦ by simpa [pow_eq_one_iff_of_nonneg, n.ne', by simpa using
+  (norm_map_unitary <| .comp σ <| @Φ E _ _ ·)] using congr(‖σ $H‖)
 
 /-- Let `μ` have weight `e` and tame part `ψ`, let `ι : ℂ →+* ℂ_[p]`, and let `u` in `U(1)(𝔸)` have
 archimedean part `1`. Then `‖ι (μ u)‖ = ∏ τ, ‖u_τ‖ ^ (-e τ)` over the infinite places `τ`, where
