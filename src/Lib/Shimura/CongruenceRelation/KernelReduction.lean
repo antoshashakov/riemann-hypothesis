@@ -196,19 +196,15 @@ lemma New.Variety.ringChar_prime_and_exists_isCoprime_of_isGoodAt_ker {E : Type}
       span {D.level} ⊔ ker ρ * span {↑(ringChar k), star D.β - b} = ⊤ := by
   -- `D.IsGoodAt (ker ρ)` gives a prime `p` and an integer `b` with `p` and `β - b` in `ker ρ`.
   obtain ⟨-, p, b, hp, hp_mem, hβ_mem, h_coprime, h_level, -⟩ := h_good
-  have char_eq : ringChar k = p := ringChar_of_prime_eq_zero hp (by simpa using hp_mem)
-  subst char_eq
+  obtain rfl : ringChar k = p := ringChar_of_prime_eq_zero hp (by simpa using hp_mem)
   have ker_ne_bot : ker ρ ≠ ⊥ := fun h_bot ↦ hp.ne_zero (by simpa [h_bot] using hp_mem)
-  refine ⟨⟨hp⟩, ⟨ker_ne_bot, ?_⟩, b, hβ_mem, h_coprime, h_level⟩
-  -- `c` is a uniformiser: it generates `ker ρ` modulo its square.
+  -- `c` generates `ker ρ` modulo its square; by Nakayama some `t ≡ 1` maps `ker ρ` into `(c)`.
   obtain ⟨c, hc⟩ : ∃ c : NumberField.RingOfIntegers E, ker ρ • ker ρ ⊔ span {c} = ker ρ :=
     IsDedekindDomain.exists_sup_span_eq (ker ρ).smul_le_right (by simpa using ker_ne_bot)
-  have hc_ne_zero : c ≠ 0 := by
-    rintro rfl
-    simp_all [ker_ne_top]
-  refine ⟨c, hc.le (mem_sup_right (mem_span_singleton_self c)), hc_ne_zero, ?_⟩
-  -- Nakayama: some `t ≡ 1` modulo `ker ρ` multiplies `ker ρ` into `(c)`.
-  exact Submodule.exists_sub_one_mem_and_smul_le_of_fg_of_le_sup .of_finite le_rfl (by order)
+  exact ⟨⟨hp⟩, ⟨ker_ne_bot, c, hc.le (mem_sup_right (mem_span_singleton_self c)),
+    by rintro rfl; simp_all [ker_ne_top],
+    Submodule.exists_sub_one_mem_and_smul_le_of_fg_of_le_sup .of_finite le_rfl (by order)⟩,
+    b, hβ_mem, h_coprime, h_level⟩
 
 end GoodPrimeArithmetic
 
