@@ -405,12 +405,8 @@ lemma exists_smul_mem_baseLattice (ξ : n → E) : ∃ N : ℕ, N ≠ 0 ∧ N �
 most the length `‖V.archCoords y‖` of every nonzero vector `y` of the lattice `V.baseLattice`. -/
 lemma le_firstMinimum_iff {l : ℝ} :
     l ≤ V.firstMinimum ↔
-      l ≤ 1 ∧ ∀ y : n → E, y ∈ V.baseLattice → y ≠ 0 → l ≤ ‖V.archCoords y‖ := by
-  have h_bdd : BddBelow
-      (insert 1 ((fun y : n → E ↦ ‖V.archCoords y‖) '' {y | y ∈ V.baseLattice ∧ y ≠ 0})) :=
-    BddBelow.insert 1 ⟨0, Set.forall_mem_image.2 fun _ _ ↦ norm_nonneg _⟩
-  rw [firstMinimum, le_csInf_iff h_bdd (Set.insert_nonempty _ _)]
-  simp only [Set.forall_mem_insert, Set.forall_mem_image, Set.mem_ofPred_eq, and_imp]
+      l ≤ 1 ∧ ∀ y : n → E, y ∈ V.baseLattice → y ≠ 0 → l ≤ ‖V.archCoords y‖ :=
+  (le_csInf_iff ⟨0, by aesop_cat⟩ (by simp)).trans (by grind)
 
 lemma firstMinimum_le {y : n → E} (hy : y ∈ V.baseLattice) (hy_ne : y ≠ 0) :
     V.firstMinimum ≤ ‖V.archCoords y‖ :=
