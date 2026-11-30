@@ -159,32 +159,21 @@ lemma ker_factors_of_points [ValuativeArc V] [IsSeparated B.hom] (ψ : A ⟶ B) 
       IsOfFinAddOrder s → s ≫ ψ = 0 → ∃ l : (specOver V ℂ).left ⟶ Z, l ≫ j = s.left ≫ r)
     ⦃T : Over (Spec (CommRingCat.of V))⦄ (z : T ⟶ A) (hz : z ≫ ψ = 0) :
     ∃ l : T.left ⟶ Z, l ≫ j = z.left ≫ r := by
-  -- The kernel of `ψ` is `Spec S` with `S` finite flat. The ideal `I` of the locus where `r` maps
-  -- into `Z` vanishes at all `ℂ`-points, so is zero by Cartier's theorem.
-  obtain ⟨S, ι, hS_finite, hS_flat, hι_closed, hι, h_ker⟩ :=
-    exists_finite_kernel_ring (f := ψ) inferInstance
-  obtain ⟨z', hz'⟩ := h_ker z hz
-  -- `hI`: a ring map `γ` out of `S` kills `I` iff `ι ≫ r` maps the point `Spec γ` into `Z`.
-  obtain ⟨I, -, hI⟩ := exists_ideal_le_ker_iff_factors j (ι.left ≫ r)
-  have h_coset {T : Over (Spec (CommRingCat.of V))} (x y w : T ⟶ specOver V S) :
-      ∃ u : T ⟶ specOver V S, u ≫ ι = x ≫ ι - y ≫ ι + w ≫ ι :=
-    h_ker _ (by simp [hι, add_comp, AddGrpObj.sub_comp])
-  have h_pts (o : S →ₐ[V] ℂ) : I ≤ RingHom.ker o := by
-    -- The multiples of the point `o` are among the finitely many `ℂ`-points of the kernel.
-    have h_fin : IsOfFinAddOrder (specOver.map o ≫ ι) := by
-      refine finite_multiples.mp
-        ((Set.finite_range fun o' : S →ₐ[V] ℂ ↦ specOver.map o' ≫ ι).subset ?_)
-      rintro _ ⟨m, rfl⟩
-      obtain ⟨u, hu⟩ := h_ker (m • (specOver.map o ≫ ι)) (by simp [hι, nsmul_comp])
-      -- every `ℂ`-point of `Spec S` comes from a `V`-algebra map `S → ℂ`
-      obtain ⟨o', rfl⟩ := map_bijective.surjective u
-      exact ⟨o', hu⟩
-    exact (hI o.toRingHom).mpr (hr _ h_fin (by simp [hι]))
-  have hI_zero : I ≤ RingHom.ker (RingHom.id S) := fun s hs ↦ by
+  -- `ker ψ = Spec S` with `S` finite flat; the ideal `I` of the locus where `r` maps into `Z`
+  -- vanishes at all `ℂ`-points, so is zero by Cartier's theorem.
+  obtain ⟨S, ι, _, _, _, hι, h⟩ := exists_finite_kernel_ring (f := ψ) inferInstance
+  obtain ⟨z', hz'⟩ := h z hz
+  obtain ⟨I, -, H⟩ := exists_ideal_le_ker_iff_factors j (ι.left ≫ r)
+  obtain ⟨l, hl⟩ := (H (.id _)).1 fun s hs ↦ by
     by_contra hs_ne
-    obtain ⟨o, ho⟩ := cartier ℂ (mono_of_mono_left ι) h_coset hs_ne
-    exact ho (h_pts o hs)
-  obtain ⟨l, hl⟩ := (hI _).mp hI_zero
+    obtain ⟨o, ho⟩ := cartier ℂ (mono_of_mono_left ι)
+      (fun _ _ _ ↦ h _ (by simp [hι, add_comp, AddGrpObj.sub_comp])) hs_ne
+    refine ho ((H o.toRingHom).2 (hr (specOver.map o ≫ ι) (finite_multiples.1 ((Set.finite_range
+      fun o' : S →ₐ[V] ℂ ↦ specOver.map o' ≫ ι).subset ?_)) (by simp [hι])) hs)
+    rintro _ ⟨m, rfl⟩
+    obtain ⟨u, hu⟩ := h (m • (specOver.map o ≫ ι)) (by simp [hι, nsmul_comp])
+    obtain ⟨o', rfl⟩ := map_bijective.surjective u
+    exact ⟨o', hu⟩
   exact ⟨z'.left ≫ l, by simp [hl, ← hz']⟩
 
 end New.Variety
@@ -316,11 +305,8 @@ lemma ker_factors_of_torsionPoint {A : Over (Spec (.of V))} [IsAbelianScheme A]
   have h_inj : Function.Injective (hx_gen.isGroupBaseChange.pullSection ∘ₗ e.torsionPoint) :=
     p.symm.injective.comp (bijective_restrict_genericPt.injective.comp e.injective)
   obtain ⟨m, hm, hms⟩ := hs_tors.exists_nsmul_eq_zero
-  have h_tors : m • p.symm s = 0 :=
-    calc m • p.symm s = p.symm (m • s) := (map_nsmul p.symm m s).symm
-      _ = p.symm 0 := congrArg p.symm hms
-      _ = 0 := map_zero p.symm
-  obtain ⟨t, ht⟩ := x_gen.exists_apply_eq_of_torsion h_inj (p.symm s) ⟨m, hm.ne', h_tors⟩
+  obtain ⟨t, ht⟩ := x_gen.exists_apply_eq_of_torsion h_inj (p.symm s)
+    ⟨m, hm.ne', ((map_nsmul p.symm m s).symm.trans (congrArg p.symm hms)).trans (map_zero _)⟩
   -- `p.symm` is injective, so `s` is the section `e.torsionPoint t` read over `ℂ`
   obtain rfl : toUnit _ ≫ e.torsionPoint t = s := p.symm.injective ht
   obtain ⟨l, hl⟩ := hr t (bijective_restrict_genericPt.injective hs)
