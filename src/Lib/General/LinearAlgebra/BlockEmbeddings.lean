@@ -382,15 +382,10 @@ theorem New.norm_fromBlocks_zero_zero (x : Matrix n n ℂ) (b : Matrix m m ℂ) 
 /-- For families of signs ε and ε', the embedding a ↦ diag(a, 1) of U(diag ε) into
 U(diag(ε, ε')) is a proper map. -/
 @[fun_prop]
-theorem New.DiscreteSeries.isProperMap_inl : IsProperMap (U.inl ε ε') := by
-  -- Followed by the continuous map "upper left block", `U.inl` is the closed embedding of the
-  -- unitary group in the matrices.
-  have h_val (g : U (signMatrix ε)) : (U.inl ε ε' g).val.val = fromBlocks g.val.val 0 0 1 := by simp
-  have h_cont : Continuous (U.inl ε ε') := by
-    simp only [continuous_U_iff_matrix, h_val]
-    fun_prop
-  exact isProperMap_of_comp_of_t2 h_cont (g := fun g ↦ g.val.val.submatrix .inl .inl)
-    (by fun_prop) isClosedEmbedding_U.isProperMap
+theorem New.DiscreteSeries.isProperMap_inl : IsProperMap (U.inl ε ε') :=
+  isProperMap_of_comp_of_t2 (g :=
+  (·.1.1.onFun .inl)) (by simp [continuous_U_iff_matrix]; fun_prop) (by fun_prop)
+  isClosedEmbedding_U.isProperMap
 
 end BlockEmbeddingNorm
 
