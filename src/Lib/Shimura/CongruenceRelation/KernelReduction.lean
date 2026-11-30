@@ -780,9 +780,6 @@ lemma exists_param_pow_card_eq_zero (hw : D.IsGoodAt (ker x.baseHom))
   have h_isog : IsIsogeny (c • 𝟙 y.groupScheme) := y.isIsogeny_smul_id hc₀
   have hq : IsGroupBaseChange (specMap φ) ho.schemeMap := ho.isGroupBaseChange
   let ν : T →+ placeTorsion x k := torsionReduction e ho
-  have ν_eq (s : T) (w : placeTorsion x k) : ν s = w ↔
-      toUnit ((Over.map (specMap φ)).obj (specOver k k)) ≫ e.torsionPoint s = hq.pointEquiv w.val :=
-    torsionReduction_eq_iff e ho s w
   -- The claim on points over every `B`, proved second below, implies the first claim: a nonzero
   -- section that reduces to `0`.
   refine ⟨ν, (and_iff_right_of_imp fun h_main ↦ ?_).mpr ?_⟩
@@ -793,7 +790,7 @@ lemma exists_param_pow_card_eq_zero (hw : D.IsGoodAt (ker x.baseHom))
     by_contra h_none
     have h_card : Nat.card {s // ν s = 0} = 1 :=
       Nat.card_eq_one_iff_exists.mpr
-        ⟨⟨0, map_zero ν⟩, by simpa [ν_eq, not_imp_not] using h_none⟩
+        ⟨⟨0, map_zero ν⟩, by simpa [ν, torsionReduction_eq_iff e ho, not_imp_not] using h_none⟩
     have h_fst : placeTorsionMap (fstHom k k k) z = 0 := Subtype.ext (hL.fstHom_comp 1)
     rw [h_fst, h_card, pow_one] at h_pow
     have h_L : L 1 = 0 := by simpa [placeTorsionMap, z] using h_zero h_fst k[ε] (.id k k[ε]) h_pow
@@ -819,7 +816,7 @@ lemma exists_param_pow_card_eq_zero (hw : D.IsGoodAt (ker x.baseHom))
       have h_point : hq.pointEquiv (specOver.map π ≫ z) =
           (Over.map (specMap φ)).map (specOver.map π) ≫ hq.pointEquiv z := by
         simp [hq.pointEquiv_apply]
-      simpa [sectionCount, ν_eq, placeTorsionMap, h_point] using h_zero
+      simpa [sectionCount, ν, torsionReduction_eq_iff e ho, placeTorsionMap, h_point] using h_zero
     · -- `vanishesAlong` for `ψ = 𝟙` and the single section `0`, which passes through the closed
       -- point of `z`.
       intro h_pt C hC_ring hC_alg G hG
