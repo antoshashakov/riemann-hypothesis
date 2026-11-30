@@ -141,24 +141,10 @@ over the collisions, is at most `2 f a / p ^ o`; here `a = D.a` is the length of
 lemma collisionSum_le {S : Finset D.Φ} {o : ℕ}
     (h_le : ∀ {τ : D.Φ} {e : ℕ}, D.IsCollision p S τ e → o ≤ e) :
     D.collisionSum p S ≤ 2 * D.f * D.a / p ^ o := by
-  classical
-  -- At each of the `f` places the series starts at `e = o`, and as `p ≥ 2` its terms are at most
-  -- those of the geometric series with first term `a / p ^ o` and ratio `1 / 2`.
-  have h_place (τ : D.Φ) :
-      ∑' e : ℕ, ite (D.IsCollision p S τ e) (D.a / p ^ e : ℝ) 0 ≤ D.a / p ^ o * 2 := by
-    set t : ℕ → ℝ := fun e ↦ ite (D.IsCollision p S τ e) (D.a / p ^ e : ℝ) 0
-    have h_support : Function.support t ⊆ Set.range (o + ·) :=
-      fun e he ↦ le.dest (by grind)
-    have h_bound (e : ℕ) : ‖t (o + e)‖ ≤ D.a / p ^ o * 2 / 2 / 2 ^ e :=
-      calc ‖t (o + e)‖ ≤ (D.a / p ^ o / p ^ e : ℝ) := by
-            unfold t
-            split <;> simp [pow_add, ← div_div]; positivity
-        _ ≤ D.a / p ^ o / 2 ^ e := by gcongr; exact mod_cast q.1.two_le
-        _ = _ := by ring
-    grw [← (add_right_injective o).tsum_eq h_support, le_norm_self (tsum _)]
-    exact tsum_of_norm_bounded (hasSum_geometric_two' _) h_bound
-  grw [collisionSum, h_place]
-  simp [field]
+  grw [collisionSum, ((add_right_injective o).tsum_eq fun e a ↦ le.dest (by
+    grind [Function.mem_support])).ge, le_norm_self (tsum _), tsum_of_norm_bounded
+    (hasSum_geometric_two' (D.a / p ^ o * 2))]; simp [field]
+  intro; split <;> simp [pow_add, ← div_div] <;> bound [cast_le (α := ℝ).2 q.1.two_le]
 
 /-- Let the prime `p` be below the cut-off `x₁`, non-split in `K = ℚ(√-d)` and not exceptional. Then
 `m * collisionSum p ∅ ≤ loss p`, where `loss p` is `m f a (log b)² / p` if `p ≡ ±1` modulo `m` and
