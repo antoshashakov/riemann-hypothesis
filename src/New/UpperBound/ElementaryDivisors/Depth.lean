@@ -60,17 +60,10 @@ theorem deepIndicator_eq_zero_or_eq_one (r : ℕ) (v : Fin k × ZMod N) :
 `ZMod N`: even and odd letters (`T.isEven`) alternate, and `T.deepIndicator r (b, s)` is `1` if `s`
 is even and `r ≤ b`, or `s` is odd and `b < r`, and `0` otherwise. -/
 theorem sum_deepIndicator [NeZero N]
-    (r : ℕ) (b : Fin k) : ∑ s : ZMod N, T.deepIndicator r (b, s) = N / 2 := by
-  -- Shifting `s` by one swaps deep and shallow, so twice the sum is `N`.
-  have h_pair (s : ZMod N) : T.deepIndicator r (b, s + 1) + T.deepIndicator r (b, s) = 1 := by
-    cases h_even : T.isEven s <;> by_cases hb : r ≤ b <;>
-      simp [deepIndicator, T.isEven_succ, h_even, hb]
-  have h_shift : ∑ s : ZMod N, T.deepIndicator r (b, s + 1) = ∑ s, T.deepIndicator r (b, s) :=
-    Equiv.sum_comp (Equiv.addRight (1 : ZMod N)) fun s ↦ T.deepIndicator r (b, s)
-  have h_twice : ∑ s : ZMod N, (T.deepIndicator r (b, s + 1) + T.deepIndicator r (b, s)) = N := by
-    simp [h_pair]
-  simp only [sum_add_distrib, h_shift] at h_twice
-  lia
+    (r : ℕ) (b : Fin k) : ∑ s : ZMod N, T.deepIndicator r (b, s) = N / 2 :=
+  Nat.eq_div_of_mul_eq_right
+  nofun (by nth_rw 1 [two_mul, ← sum_translate (-1), ← sum_add_distrib, sum_const_nat,
+  mul_one] <;> simp; grind [deepIndicator, isEven_succ])
 
 /-- Even and odd letters alternate, so for every `b` the letter `i - j` is even for one of
 `j = 2 b` and `j = 2 b + 1`. -/
