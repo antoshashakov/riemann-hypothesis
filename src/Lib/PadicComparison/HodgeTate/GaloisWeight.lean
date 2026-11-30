@@ -190,80 +190,42 @@ theorem hodgeTateMap_galois_twist
         H (genericOver ⋙ restrictAlg E k ⋙ N) genericCoeff n) =
       restrictToPairs (t ^ h • ξ) := by
   -- The twist by `g`, combined with scaling the module of a pair by `t`, gives a map `T` over `E`
-  -- from `pairAlg` to its twist. The claim is then a computation of Yoneda products: twisting moves
-  -- past `contractionPow h` (`contractionPow_galTwist`) and turns into the scaling
-  -- `HodgeTest.scaleModule t` (`pull_twist`).
+  -- from `pairAlg` to its twist. Twisting moves past `contractionPow h` (`contractionPow_galTwist`)
+  -- and turns into the scaling `HodgeTest.scaleModule t` (`pull_twist`).
   intro τ
-  let φ : HodgeTest k ⥤ HodgeTest E := (HodgeTest.baseComparison (k := k) (E := E)).functor
+  let φ := (HodgeTest.baseComparison (k := k) (E := E)).functor
   let σ : toHodgeTest ⋙ φ ⟶ galTwist g ⋙ toHodgeTest ⋙ φ :=
     toHodgeTest.whiskerLeft (HodgeTest.scaleModule t φ) ≫ .mk fun X ↦ ⟨τ X.test, .id⟩
-  let B : HodgeTatePair ⥤ CommAlg E := (toHodgeTest ⋙ φ) ⋙ HodgeTest.sqZeroExt
-  let S : B ⟶ galTwist g ⋙ B := whiskerRight σ HodgeTest.sqZeroExt
-  -- The components of `T`: the identity on `thickeningOver` and `S` on the square-zero extension.
-  -- They are `E`-linear because `g` fixes `E`.
-  let A : HodgeTatePair ⥤ CommAlg E := pairAlg ⋙ restrictAlg E k
-  let T₀ (X : HodgeTatePair) : A.obj X ⟶ (galTwist g ⋙ A).obj X := CommAlg.homOfRingHom
+  let S := whiskerRight σ HodgeTest.sqZeroExt
+  obtain ⟨T, hT⟩ : ∃ T : pairAlg ⋙ restrictAlg E k ⟶ galTwist g ⋙ pairAlg ⋙ restrictAlg E k,
+      ∀ X x, (T X x).1.2 = S X x.1.2 := ⟨⟨fun X ↦ CommAlg.homOfRingHom
     ((RingHom.prodMap (.id _) (S X).hom.toRingHom).restrict _ _ (by tauto)) fun z ↦
       Subtype.ext (Prod.ext ((congrArg _ (hg z).symm).trans (DFunLike.congr_fun
-        (PadicTest.uniqueLift_comp_eq_uniqueLift_twist g X.test) _)) ((S X).hom.commutes' z))
-  have h_nat (X Y : HodgeTatePair) (f : X ⟶ Y) :
-      A.map f ≫ T₀ Y = T₀ X ≫ (galTwist g ⋙ A).map f := by
-    -- The factor `t` from `HodgeTest.scaleModule` is the factor `cyclotomicGp g⁻¹` by which the
-    -- twist changes `mulMu` (`thickeningOver.mulMu_twist`).
-    have h_scal (m : Fin X.rank → X.GenericRing) :
-        Y.test.genericStructureMap (algebraMap ℤ_[p] (PadicAlgCl p) (cyclotomicGp g⁻¹).val) *
-          (show Y.test.GenericRing from (f.snd m).1) = (f.snd (t • m)).1 := by
-      rw [← ht, ← algebraMap_smul X.GenericRing, map_smulₛₗ, RingHom.coe_coe, AlgHom.commutes]
-      rfl
-    -- first component: `mulMu` and `h_scal`; second component: `S` is natural
-    ext z
-    refine Subtype.ext (Prod.ext ?_ (ConcreteCategory.congr_hom (S.naturality f) _))
-    exact congrArg (_ + ·) ((thickeningOver.mulMu_twist g Y.test _).trans (congrArg _ (h_scal _)))
-  -- Only the second component of `T` is used below.
-  obtain ⟨T, hT⟩ : ∃ T : A ⟶ galTwist g ⋙ A,
-      ∀ (X : HodgeTatePair) (x : A.obj X), (T X x).val.snd = S X x.val.snd :=
-    ⟨⟨T₀, h_nat⟩, fun _ _ ↦ rfl⟩
-  let y : H (A ⋙ N) (toHodgeTest ⋙ hodgeCoeff) q :=
-    (Comparison.restrict toHodgeTest _).pull (whiskerRight toSqZero (restrictAlg E k ⋙ N)) q
-      x.baseChange
-  let α : TotalH (A ⋙ N) (galTwist g ⋙ A ⋙ N) := homClass (whiskerRight T N)
-  let β : TotalH (galTwist g ⋙ scalarCoeff) scalarCoeff :=
-    homClass (toTest.whiskerLeft (twistGenericCoeff g))
-  let u : TotalH (galTwist g ⋙ formCoeff) scalarCoeff :=
-    TotalH.comp (TotalH.map (restrictAlong (galTwist g)) (contractionPow h)) β
-  let s : formCoeff ⟶ formCoeff := toHodgeTest.whiskerLeft (HodgeTest.scaleModule t hodgeCoeff)
-
-  have h_tw : pullbackAlong (twistForms g) u = contractionPow h := contractionPow_galTwist g h
-  -- The class `y` comes from the Hodge class `x` over `E`, so its twist along `T` is its scaling
-  -- by `t`.
-  have h_pull : TotalH.comp α (TotalH.map (restrictAlong (galTwist g)) y.toTotalH) =
-      TotalH.comp y.toTotalH (homClass (s ≫ twistForms g)) := by
-    refine pull_twist (Comparison.pull_trans _) σ (whiskerRight T N) (by ext; rfl) ?_
-    ext : 2
-    -- `using!`: the goal carries identity whiskerings `toHodgeTest.whiskerLeft (𝟙 _)` that `simp`
-    -- does not remove; they unfold to `𝟙`
-    simpa using! (N.map_commSq ⟨by ext; apply hT⟩).w
-  -- Here `restrictToPairs ξ = TotalH.comp y.toTotalH (contractionPow h)` by `hξ`.
-  calc
-    _ = TotalH.comp α
-        (TotalH.comp (TotalH.map (restrictAlong (galTwist g)) (restrictToPairs ξ)) β) := by
-      -- `erw`: after unfolding `restrictToPairs`, the classes live over `(restrictAlong F).obj G`
-      -- on one side and `F ⋙ G` on the other, which agree only up to unfolding
-      erw [map_of, of_comp_homClass, pullbackAlong_of]
-      simp [restrictToPairs, Comparison.pull, H.map, H.push, mapExactFunctor_mapExactFunctor,
-        mapExtAddHom, Abelian.Ext.mapExactFunctor_comp, Abelian.Ext.mapExactFunctor_mk₀]
-      congr 3 with : 2
-      exact (N.map_commSq ⟨by ext; apply congrArg TrivSqZeroExt.fst (hT ..)⟩).w.symm
-    _ = TotalH.comp α (TotalH.comp (TotalH.map (restrictAlong (galTwist g)) y.toTotalH) u) := by
-      rw [← hξ]
-      exact congrArg _ (TotalH.map_comp_assoc ..)
-    _ = TotalH.comp y.toTotalH (pullbackAlong (s ≫ twistForms g) u) := comp_assoc_of_sq h_pull _
-    _ = TotalH.comp y.toTotalH (pullbackAlong s (contractionPow h)) := by
-      rw [← pullbackAlong_pullbackAlong, h_tw]
-    _ = restrictToPairs (t ^ h • ξ) := by
-      -- scaling the module by `t` multiplies `contractionPow h` by `t ^ h`
-      rw [restrictToPairs.map_smul, ← hξ, scaleModule_comp_contractionPow, comp_smul]
-      rfl
+        (PadicTest.uniqueLift_comp_eq_uniqueLift_twist g X.test) _)) ((S X).hom.commutes' z)),
+    fun X Y f ↦ by
+      -- the factor `t` of `scaleModule` is the factor by which the twist changes `mulMu`
+      have h_scal (m : Fin X.rank → X.GenericRing) :
+          Y.test.genericStructureMap (algebraMap ℤ_[p] (PadicAlgCl p) (cyclotomicGp g⁻¹).val) *
+            (show Y.test.GenericRing from (f.snd m).1) = (f.snd (t • m)).1 := by
+        rw [← ht, ← algebraMap_smul X.GenericRing, map_smulₛₗ, RingHom.coe_coe, AlgHom.commutes]
+        rfl
+      ext z
+      refine Subtype.ext (Prod.ext ?_ (ConcreteCategory.congr_hom (S.naturality f) _))
+      exact congrArg (_ + ·)
+        ((thickeningOver.mulMu_twist g Y.test _).trans (congrArg _ (h_scal _)))⟩,
+    fun _ _ ↦ rfl⟩
+  rw [restrictToPairs.map_smul]
+  erw [← hξ, ← comp_smul, ← scaleModule_comp_contractionPow, ← contractionPow_galTwist g,
+    pullbackAlong_pullbackAlong]
+  refine .trans ?_ ((congrArg _ ((TotalH.map_comp_assoc (restrictAlong _) _).symm.trans
+    congr(TotalH.comp (.map _ $hξ) _))).symm.trans
+    (comp_assoc_of_sq (pull_twist (Comparison.pull_trans _) σ (whiskerRight T N) (by ext; rfl) (by
+    ext : 2; simpa using! (N.map_commSq ⟨by ext; apply hT⟩).w)) _))
+  erw [map_of, of_comp_homClass, pullbackAlong_of]
+  simp [restrictToPairs, Comparison.pull, H.map, H.push, mapExactFunctor_mapExactFunctor,
+    mapExtAddHom, Abelian.Ext.mapExactFunctor_comp, Abelian.Ext.mapExactFunctor_mk₀]
+  congr 3 with : 2
+  exact (N.map_commSq ⟨by ext; apply congrArg TrivSqZeroExt.fst (hT ..)⟩).w.symm
 
 end GaloisWeight
 
