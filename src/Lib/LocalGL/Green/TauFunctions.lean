@@ -630,20 +630,11 @@ lemma IsLabel.induction_irreducible_mul [IsAlgClosed K] {p : ℕ → Polynomial 
       P.coeff 0 ≠ 0 → P.aeval ξ = 0 → p r c →
       p (P.natDegree + r) (P * c)) :
     p r c := by
-  -- Strong induction on the degree: split off a monic irreducible factor.
-  induction r using Nat.strongRec generalizing c with
-  | ind r ih =>
-    obtain ⟨h_monic, h_sqfree, rfl, h_coeff⟩ := hc
-    by_cases h_unit : IsUnit c
-    · simpa [h_monic.isUnit_iff.1 h_unit] using h_one
-    obtain ⟨P, hP_monic, hP_irred, c, rfl⟩ := c.exists_monic_irreducible_factor h_unit
-    obtain ⟨ξ, hξ⟩ := IsAlgClosed.exists_aeval_eq_zero K P hP_irred.degree_pos.ne'
-    have hc_monic : c.Monic := hP_monic.of_mul_monic_left h_monic
-    rw [Polynomial.mul_coeff_zero, mul_ne_zero_iff] at h_coeff
-    rw [hP_monic.natDegree_mul hc_monic] at ih ⊢
-    exact h_step P _ c ξ hP_monic hP_irred h_coeff.left hξ
-      (ih _ (Nat.lt_add_of_pos_left hP_irred.natDegree_pos)
-        ⟨hc_monic, h_sqfree.of_mul_right, rfl, h_coeff.right⟩)
+  induction r using Nat.strongRec generalizing c
+  obtain _ | ⟨P, n, i, c, rfl⟩ := not_or_of_imp c.exists_monic_irreducible_factor <;>
+    simp_all [IsLabel, hc.1.isUnit_iff, squarefree_mul_iff]
+  grind [i.natDegree_pos, n.of_mul_monic_left, n.natDegree_mul,
+    IsAlgClosed.exists_aeval_eq_zero K P i.degree_pos.ne']
 
 /-- A label stays a label over an extension field, as a finite field is perfect. -/
 lemma IsLabel.map (hc : IsLabel r c) : IsLabel r (c.map (algebraMap k K)) := by
