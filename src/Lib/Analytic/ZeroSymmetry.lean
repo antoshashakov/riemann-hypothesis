@@ -22,20 +22,9 @@ omit [NeZero N] in
 /-- For a Dirichlet character `χ` and `re s ≠ 0`, the product of the inverse Euler factors
 `1 - χ(p) p ^ (-s)` over the primes `p` dividing `M` does not vanish. -/
 lemma New.prod_euler_factor_ne_zero {M : ℕ} {s : ℂ} (h_re : s.re ≠ 0) :
-    ∏ p ∈ M.primeFactors, (1 - χ p * (p : ℂ) ^ (-s)) ≠ 0 := by
-  refine Finset.prod_ne_zero_iff.2 fun p hp_mem h_factor ↦ ?_
-  have hp : p.Prime := Nat.prime_of_mem_primeFactors hp_mem
-  -- A vanishing factor means `χ p = p ^ s`. As `conj (χ p) = (χ p)⁻¹`, comparing norms gives
-  -- `re s = -re s`.
-  have hχp : χ p = (p : ℂ) ^ s := by
-    rwa [sub_eq_zero, cpow_neg, eq_comm, mul_inv_eq_one₀ (by simp [hp.ne_zero])] at h_factor
-  have h_conj : star (χ p) = (χ p)⁻¹ := by rw [χ.star_apply', χ.inv_apply_eq_inv']
-  have h_norm : ‖χ p‖ = (p : ℝ) ^ s.re := by rw [hχp, norm_natCast_cpow_of_pos hp.pos]
-  have h_rpow : (p : ℝ) ^ s.re = (p : ℝ) ^ (-s.re) := by
-    rw [Real.rpow_neg p.cast_nonneg, ← h_norm, ← norm_inv, ← h_conj, norm_star]
-  have h_neg : s.re = -s.re :=
-    (Real.rpow_right_inj (mod_cast hp.pos) (mod_cast hp.ne_one)).1 h_rpow
-  exact h_re (self_eq_neg.1 h_neg)
+    ∏ p ∈ M.primeFactors, (1 - χ p * (p : ℂ) ^ (-s)) ≠ 0 := Finset.prod_ne_zero_iff.2 fun p h e ↦ by
+  obtain := congr(Real.logb p ‖$(χ.star_apply' p)‖), show χ p = p ^ s by grind [cpow_neg]
+  simp_all [norm_natCast_cpow_of_pos, χ.inv_apply_eq_inv', pos, ne_one]
 
 /-- Every complex Dirichlet character χ mod N, with N ≥ 1, is induced by a primitive character ψ
 mod M for some divisor M ≥ 1 of N. -/
