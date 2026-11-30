@@ -313,8 +313,7 @@ instance : SMulDistribClass M R R := ⟨smul_mul'⟩
 algebra map `A → R` is equivariant. -/
 @[simp]
 lemma smul_algebraMap_eq_algebraMap_smul [SMulDistribClass M A R] (a : A) :
-    m • (a : R) = ↑(m • a) :=
-  (algebraMap.smul' m a R).symm
+    m • (a : R) = ↑(m • a) := (smul' ..).symm
 
 /-- In a tower `A → B → R` with actions of `M`, if the actions on `A` and `B` are compatible and
 the map `B → R` is equivariant, then the actions on `A` and `R` are compatible. -/
