@@ -130,13 +130,9 @@ lemma measurePreserving_idele_mul :
 /-- The product formula: a principal idele has module one. -/
 @[simp]
 lemma ideleModule_principal_eq_one : ∀ γ : principalIdeles K, ideleModule γ.val = 1 := by
-  -- The finite part of the module of `x` is `|norm ℚ x|⁻¹` (`finIdeleAbs_principalIdele`), so it is
-  -- enough to compare the two norms of `x`; the matrices of multiplication by `x` in
-  -- `latticeBasis K` and `integralBasis K` have the same entries.
-  have h_norm (x : K) : norm ℝ (mixedEmbedding K x) = norm ℚ x := by
-    simp [← map_mul, norm_eq_matrix_det (latticeBasis K), norm_eq_matrix_det (integralBasis K),
-      Matrix.det_apply', leftMulMatrix_eq_repr_mul, latticeBasis_repr_apply]
-  simp [principalIdeles, ideleModule, finIdeleAbs_principalIdele, field, h_norm]
+  simp [principalIdeles, ideleModule, field]; simp [← map_mul,
+  norm_eq_matrix_det (latticeBasis K), Matrix.det_apply', norm_eq_matrix_det (integralBasis K),
+  leftMulMatrix_eq_repr_mul, latticeBasis_repr_apply]
 
 open scoped Classical in
 /-- Where `adelicTent r d` is nonzero, the infinite part is within `r` of `1` and `d` times the
