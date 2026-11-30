@@ -234,13 +234,7 @@ if a is onto and b is injective in degree n, then an element of the third term C
 killed by c and by the connecting map δ is zero. -/
 lemma eq_zero_of_delta_eq_zero (h : LongExactSeq.Hom L L' a b c) (ha : Surjective (a n))
     (hb : Function.Injective (b n)) (x : L.C n) (hc : c n x = 0) (hδ : L.δ n x = 0) : x = 0 := by
-  -- `x = g z`; then `b z = f' (a w) = b (f w)`, so `z = f w` and `x = g (f w) = 0`
-  obtain ⟨z, rfl⟩ : ∃ z : L.B n, L.g n z = x := (L.exact_g_delta n x).1 hδ
-  have hgbz : L'.g n (b n z) = 0 := by rw [← h.comm_g, hc]
-  obtain ⟨w', hw'⟩ : ∃ w' : L'.A n, L'.f n w' = b n z := (L'.exact_f_g n (b n z)).1 hgbz
-  obtain ⟨w, rfl⟩ : ∃ w : L.A n, a n w = w' := ha w'
-  have hzw : L.f n w = z := hb (by rw [h.comm_f, hw'])
-  rw [← hzw, (L.exact_f_g n).apply_apply_eq_zero]
+  grind -linarith [exact_g_delta .., Hom, exact_f_g .., ha.exists]
 
 /-- For a morphism (a, b, c) from a long exact sequence L to a second one L', with maps f' : A' → B'
 and g' : B' → C': if a is injective in degree n + 1 and `c x = g' y`, then `x = g z` for some z
