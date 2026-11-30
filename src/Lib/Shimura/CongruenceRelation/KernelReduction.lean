@@ -72,23 +72,15 @@ lemma point_snd_eq_zero_of_section {K R : Type*} [Field K] [CharZero K] [CommRin
     induction n generalizing s with
     | zero => simp_all
     | succ n ih =>
-      -- Differentiate `s * g ^ (n + 1) = 0` and multiply by `s` to remove the term `(ρ s).snd`.
+      -- Differentiate `s * g ^ (n + 1) = 0`, multiply by `s`, and use that `n + 1 ≠ 0` in `K`.
       have h_der : s * ((n + 1) • (g ^ n * (ρ g).snd)) + (ρ s).snd * g ^ (n + 1) = 0 := by
         simpa [hρ] using congrArg (fun r ↦ (ρ r).snd) hs
-      have h_ann : (n + 1) • s * s * (ρ g).snd * g ^ n = 0 := by
-        linear_combination s * h_der - (ρ s).snd * hs
-      -- By induction `(n + 1) * c (s * (ρ g).snd) ^ 2 = 0`, and the characteristic is `0`.
-      have h_sq : ((n + 1 : ℕ) : K) * c (s * (ρ g).snd) ^ 2 = 0 := by
-        rw [← ih _ h_ann, nsmul_eq_mul]
-        simp only [map_mul, map_natCast]
-        ring
-      simpa [Nat.cast_add_one_ne_zero] using h_sq
+      simpa [nsmul_eq_mul, Nat.cast_add_one_ne_zero] using
+        ih ((n + 1) • s * s * (ρ g).snd) (by linear_combination s * h_der - (ρ s).snd * hs)
   -- `R` is Artinian, so `g ^ n` is killed by an element `1 - g * y`, which is `1` at `c`.
   obtain ⟨n, y, hy⟩ : ∃ (n : ℕ) (y : R), g ^ (n + 1) * y = g ^ n * 1 :=
     (IsArtinianRing.of_finite K R).exists_pow_succ_smul_dvd g (1 : R)
-  have h_at_c : c ((1 - g * y) * (ρ g).snd) = 0 := h_ann_snd n _ (by linear_combination -hy)
-  -- `g` and `f` differ by a constant, and `g` vanishes at `c`.
-  simpa [g] using h_at_c
+  simpa [g] using h_ann_snd n (1 - g * y) (by linear_combination -hy)
 
 /-- **Cartier's theorem.** Let `V` embed in an algebraically closed field `K` of characteristic
 `0`, let `S` be a finite flat `V`-algebra and `ι : Spec S ⟶ A` a monomorphism to a commutative
