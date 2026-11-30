@@ -152,25 +152,15 @@ lemma aeval_semiconj [DecidableEq m] {y : Matrix m m R} (h_semiconj : c * x = y 
 
 /-- For a normal matrix `x`, the conjugate transpose of `w(x)` commutes with `z(x)`. -/
 lemma commute_conjTranspose_aeval [StarRing R] (x : Matrix n n R) [IsStarNormal x] {w z : R[X]} :
-    Commute (aeval x w)ᴴ (aeval x z) := by
-  -- `star x` commutes with `x`, hence with `w(x)`; so `w(x)ᴴ` commutes with `x`, hence with `z(x)`.
-  have h_star : Commute (star x) (aeval x w) := aeval_semiconj (star_comm_self' x) w
-  have h_conj : Commute (aeval x w)ᴴ x := h_star.symm.star_left
-  exact aeval_semiconj h_conj.eq z
+    Commute (aeval x w)ᴴ (aeval x z) :=
+  aeval_semiconj (Commute.star_left (aeval_semiconj (star_comm_self' x) w).symm) _
 
 /-- The characteristic polynomial of `Y` divides `χ(q(X))`, where `χ` is the characteristic
 polynomial of `q(Y)`. -/
-lemma charpoly_dvd_charpoly_aeval_comp (q : R[X]) : Y.charpoly ∣ (aeval Y q).charpoly.comp q := by
-  -- In `R[X][X]` the polynomial `C X - X` divides `C q - q.map C`. Evaluate the outer variable at
-  -- `Y`, so that `X - Y` divides `q(X) - q(Y)` as matrices over `R[X]`, and take determinants.
-  have h_poly : (C X - X : R[X][X]) ∣ C q - q.map C := by
-    simpa [eval_map] using ((q.map C).map C).sub_dvd_eval_sub (C X) X
-  have h_mat : charmatrix Y ∣ scalar n q - (aeval Y q).map C := by
-    simpa [charmatrix, map_aeval_matrix, algebraMap_eq_diagonal, Pi.algebraMap_def] using
-      aeval_dvd (Y.map C) h_poly
-  have h_det : det (scalar n q - (aeval Y q).map C) = (aeval Y q).charpoly.comp q := by
-    rw [← eval_charpoly, charpoly_map, eval_map, Polynomial.comp]
-  simpa only [coe_detMonoidHom, h_det, ← charpoly.eq_def] using map_dvd detMonoidHom h_mat
+lemma charpoly_dvd_charpoly_aeval_comp (q : R[X]) : Y.charpoly ∣ (aeval Y q).charpoly.comp q :=
+  (eval_map
+  ..).subst (by simpa [map_aeval_matrix, eval_map, eval_charpoly, ← charpoly_map]
+  using! map_dvd detMonoidHom (aeval_dvd (Y.map C) (((q.map C).map C).sub_dvd_eval_sub (C X) X)))
 
 /-- The matrix `z(Y)` is invertible if and only if the polynomial `z` is coprime to the
 characteristic polynomial of `Y`. -/
