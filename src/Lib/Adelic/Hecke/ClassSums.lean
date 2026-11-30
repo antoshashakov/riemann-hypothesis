@@ -420,9 +420,7 @@ variable {G W W' : Type*} [Group G] {Γ K : Subgroup G} [AddCommGroup W] [Module
 lemma classIntegral_add [HasFiniteType Γ K] {g : G → W} (hf : f ∈ smoothInvariants Γ)
     (hg : g ∈ smoothInvariants Γ) :
     classIntegral Γ K (f + g) = classIntegral Γ K f + classIntegral Γ K g := by
-  -- The case of the two summands `f` and `g` of `classIntegral_sum`.
-  simpa using classIntegral_sum (F := f + g) (f := ![f, g]) univ (fun _ ↦ .id W) 1
-    (Fin.forall_fin_two.2 ⟨hf, hg⟩) (by simp)
+  simp [↓classIntegral_sum univ (fun _ ↦ .id _) 1 (f := (cond · f g)), *]
 
 /-- Let `(Γ, K)` have finite type, let `f` be smooth and left `Γ`-invariant, `L` an additive map and
 `F g = L (f (g * a))`. Then the integral of `F` over `Γ \ G` is `L` of the integral of `f`: the
@@ -646,21 +644,10 @@ instance [CompactSpace G] : HasFiniteType (⊥ : Subgroup G) ⊤ where
 /-- For `ρ` smooth and `H` compact, the function `(a, b) ↦ ρ (a⁻¹ b) x` on `H × H` lies in
 `smoothInvariants ⊥`: its stabiliser under right translation is open. -/
 lemma orbit_mem_smoothInvariants (x : V) :
-    (fun p : H × H ↦ ρ (p.1⁻¹ * p.2) x) ∈ smoothInvariants ⊥ := by
-  -- Invariance under `⊥` is trivial. The stabiliser is a subgroup, so it is open as soon as it is
-  -- a neighbourhood of `1`.
-  refine ⟨by simp, isOpen_of_mem_nhds _ (g := 1) ?_⟩
-  let f : H × H → G := fun p ↦ p.1⁻¹ * p.2
-  -- For `(k, q)` near `(1, p)` the element `(f q)⁻¹ * f (q * k)` is near `1`, so it fixes `x`.
-  have h_local (p : H × H) :
-      ∀ᶠ z : (H × H) × H × H in 𝓝 (1, p), ρ (f (z.2 * z.1)) x = ρ (f z.2) x := by
-    have h_cont : Continuous fun z : (H × H) × H × H ↦ (f z.2)⁻¹ * f (z.2 * z.1) := by fun_prop
-    filter_upwards [h_cont.tendsto' (1, p) 1 (by simp) (IsSmoothRep.eventually_fixed (ρ := ρ) x)]
-      with z hz
-    rwa [← ρ.inv_apply_eq_iff, ← Module.End.mul_apply, ← map_mul]
-  -- By compactness one neighbourhood of `1` serves for all `q`.
-  exact (isCompact_univ.eventually_forall_of_forall_eventually fun p _ ↦ h_local p).mono
-    fun k hk q ↦ hk q (Set.mem_univ q)
+    (fun p : H × H ↦ ρ (p.1⁻¹ * p.2) x) ∈ smoothInvariants ⊥ := ⟨by simp,
+  isOpen_of_mem_nhds _ (by simpa using! (isCompact_univ.eventually_forall_of_forall_eventually
+  fun _ _ ↦ by simpa [← ρ.inv_apply_eq_iff, ← End.mul_apply, ← map_mul] using!
+  Continuous.tendsto' (by fun_prop) (1, _) _ (by simp) (IsSmoothRep.eventually_fixed x)))⟩
 
 /-- The mean of `ρ` over a compact subgroup `H`: the mean of `ρ (a⁻¹ b)` over `(a, b) ∈ H × H`.
 Invariance of class integrals under right translation (`classIntegral_map_mul_right`) then gives
