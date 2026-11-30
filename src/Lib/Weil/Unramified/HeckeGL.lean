@@ -172,9 +172,7 @@ lemma residueOrZero_coe (y : LocInt w) : residueOrZero y.val = residue (LocInt w
 when v x ≠ 1. -/
 @[simp]
 lemma residueOrZero_eq_zero {x : LocField w} : residueOrZero x = 0 ↔ v x ≠ 1 := by
-  rw [residueOrZero, dite_eq_right_iff]
-  -- An integral element has residue `0` exactly when its valuation is `< 1`.
-  exact (forall_congr' fun _ ↦ residue_eq_zero_iff_valuation_lt_one).trans (by grind)
+  fun_cases residueOrZero x; erw [residue_eq_iff_valuation_sub_lt_one]; simp; all_goals grind
 
 lemma residueOrZero_eq_zero_iff_lt {x : LocField w} (hx_le : v x ≤ 1) :
     residueOrZero x = 0 ↔ v x < 1 :=
