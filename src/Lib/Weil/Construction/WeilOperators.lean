@@ -87,20 +87,14 @@ lemma integrated_moveBy_integrated (x v w : Model H) :
     (heisenbergRep.moveBy B g).integrated ((heisenbergRep.moveBy B k).integrated w v) x =
       (heisenbergRep.moveBy B (g * k)).integrated w
         ((heisenbergRep.moveBy B g).integrated v x) := by
-  -- `v ↦ (heisenbergRep.moveBy B g).integrated v x` intertwines the twists by `k` and `g * k`, so
-  -- it commutes with the integral that defines `integrated w`.
-  rw [← flip_apply, map_integrated]
-  · rfl
-  · simp [mul_smul]
+  rw [← flip_apply, map_integrated]; rfl; simp [mul_smul]
 
 /-- For a bounded functional `T` on the model space, `T` of the integrated action of `w` on `v` for
 the representation `y ↦ ρ (g • y)` is ∫ w(g⁻¹ • y) T(ρ(y) v) dμ(y). -/
 lemma map_integrated_moveBy (T : Model H →L[ℂ] ℂ) :
     T ((heisenbergRep.moveBy B g).integrated w v) =
-      ∫ y : W, w (g⁻¹ • y) * T (heisenbergOp y v) ∂μ := by
-  -- Substitute `y ↦ g • y`, which preserves `μ`.
-  rw [← (B.measurePreserving g).integral_comp' (f := .smul g)]
-  simp [map_integrated_eq_integral]
+      ∫ y : W, w (g⁻¹ • y) * T (heisenbergOp y v) ∂μ :=
+  .trans (by simp [map_integrated_eq_integral]) ((B.2 g).integral_comp' (f := .smul g) _)
 
 /-- Let `e` be a vacuum for the Heisenberg datum `H` and Haar measure `μ`, and let `Model H` be the
 space of integrable `v` with v(x) = ∫ v(y) β(y,x) e(x−y) dμ(y). Then the pairing ∫ conj(e) v dμ
