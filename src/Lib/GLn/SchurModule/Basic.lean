@@ -280,9 +280,7 @@ the factorials of the exponents. -/
 @[local simp↓ low]
 lemma jet_eq_sum :
     jet R f F = ∑ d ∈ f.support, f.coeff d * (d.prod fun (_k : σ) (j : ℕ) ↦ ↑j !) * F.coeff d := by
-  simp [jet, Basis.constr_apply]
-  -- Both sides are the same sum; the factors of each term are in a different order.
-  ac_rfl
+  simp [jet, Basis.constr_apply]; ac_rfl
 
 /-- The pairing of the monomial `a * X ^ α` with the power series `F` is `a * α! * F.coeff α`,
 where `α!` is the product of the factorials of the exponents. -/
@@ -657,12 +655,8 @@ lemma map_jet (F : MvPowerSeries σ R) :
 
 /-- The Fock pairing commutes with a change of coefficients along a ring homomorphism `φ`. -/
 lemma map_fockPairing :
-    φ (fockPairing R p q) = fockPairing S (MvPolynomial.map φ p) (MvPolynomial.map φ q) := by
-  -- Reading `q` as a power series commutes with `map φ`.
-  have h_coe : MvPowerSeries.map φ (q : MvPowerSeries σ R) = MvPolynomial.map φ q := by
-    ext d
-    simp [coeff_map]
-  simp [fockPairing, map_jet, h_coe]
+    φ (fockPairing R p q) = fockPairing S (MvPolynomial.map φ p) (MvPolynomial.map φ q) :=
+  map_jet ..
 
 /-- The adjoint of substitution by `z` for the Fock pairing is substitution by the transposes. -/
 lemma fockPairing_rowSubst [∀ τ : Φ, DecidableEq (n τ)] (p : MatrixPoly ((τ : Φ) × n' τ) R) :
