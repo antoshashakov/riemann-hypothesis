@@ -118,9 +118,7 @@ lemma riemannForm_hermitianForm (u v : ℂ) :
 periods. -/
 lemma exists_riemannForm_periods_eq_sign :
     ∃ k ∈ ([1, -1] : List ℤ), L.hermitianForm.riemannForm L.ω₁ L.ω₂ = k := by
-  -- The value is `Im (conj ω₁ * ω₂)` divided by its absolute value, the area.
-  have abs_im : |(conj L.ω₁ * L.ω₂).im| = L.area := rfl
-  simpa [riemannForm_hermitianForm, div_eq_iff (area_pos L).ne'] using eq_or_eq_neg_of_abs_eq abs_im
+  simp; grind [riemannForm_hermitianForm, area, area_pos]
 
 lemma half_mem_lattice_iff_even (m n : ℤ) :
     (m * L.ω₁ + n * L.ω₂) / 2 ∈ L.lattice ↔ Even m ∧ Even n := by
