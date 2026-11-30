@@ -964,15 +964,9 @@ lemma pull_id (c : Pic X) : pull (𝟙 X) c = c := by
   rfl
 
 /-- The Picard group of the spectrum of a local ring `A` is trivial. -/
-lemma eq_zero_of_isLocalRing (c : Pic (Spec A)) [IsLocalRing A] : c = 0 := by
-  obtain ⟨ι, L, rfl⟩ := c.exists_picClass_eq
-  -- As `A` is local, some member `L.opens i` of the cover is the whole of `Spec A`. So the trivial
-  -- bundle is `L` restricted to the single chart `i`, where the transition function is 1.
-  obtain ⟨i, hi⟩ := L.exists_landsIn (𝟙 (Spec A))
-  have h_top : ⊤ ≤ L.opens i := by simpa [LandsIn] using hi
-  rw [← picClass_one]
-  exact picClass_eq_of_le (fun _ ↦ i) (fun _ ↦ h_top)
-    fun _ _ B t _ ↦ (L.transition_self i B t (landsIn_top.mono h_top)).symm
+lemma eq_zero_of_isLocalRing (c : Pic (Spec A)) [IsLocalRing A] : c = 0 := c.ind' fun _ ↦
+    (exists_landsIn _ (𝟙 _)).elim fun i h ↦
+  picClass_eq_of_le _ (by tauto) (by simp [transition_self _ _ _ _ (mono _ h)])
 
 end Pic
 
