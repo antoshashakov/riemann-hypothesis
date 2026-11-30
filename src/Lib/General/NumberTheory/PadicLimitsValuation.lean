@@ -343,9 +343,7 @@ lemma normLength_natCast_mul (k : ℕ) (g : ℕ∞) : O.normLength (k * g) = k *
   simp [← nsmul_eq_mul]
 
 @[gcongr]
-lemma normLength_mono : Monotone O.normLength := fun a b hab ↦ by
-  obtain ⟨c, rfl⟩ := le_iff_exists_add.1 hab
-  simp
+lemma normLength_mono : Monotone O.normLength := by simp [Monotone, le_iff_exists_add]
 
 /-- For `k ≠ 0`, all coefficient rings `O` (rings of integers of finite Galois extensions of ℚ_ℓ
 inside ℚ̄_ℓ) that are sufficiently large with respect to inclusion contain a primitive `k`-th root
