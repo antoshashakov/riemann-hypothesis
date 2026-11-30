@@ -106,12 +106,8 @@ lemma star_mem_placesAboveM {v : FinPlace D.E} : star v ∈ placesAboveM D ↔ v
 /-- Two distinct `N`-th roots of unity in `ℚ̄_ℓ` have distance at least `‖N‖`. -/
 lemma norm_natCast_le_norm_sub_of_pow_eq_one {x y : PadicAlgCl ℓ} {N : ℕ} :
     x ^ N = 1 → y ^ N = 1 → x ≠ y → ‖(N : PadicAlgCl ℓ)‖ ≤ ‖x - y‖ := by
-  intro hx hy hxy
-  by_contra! h_lt
-  -- Roots of unity closer than `N` in the valuation are equal.
-  have h_val : intQpBar ℓ (x - y) < intQpBar ℓ N :=
-    lt_of_not_ge fun h_le ↦ h_lt.not_ge ((valuation_intQpBar_le_iff _ _).1 h_le)
-  exact hxy (eq_of_pow_eq_one_of_val_sub_lt hx hy h_val)
+  grind [=_ valuation_intQpBar_le_iff,
+  eq_of_pow_eq_one_of_val_sub_lt]
 
 @[fun_prop]
 lemma continuous_cyclotomicInv : Continuous (cyclotomicInv ℓ D.E (PadicAlgCl ℓ)) :=
