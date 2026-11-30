@@ -97,13 +97,13 @@ lemma cartier (K : Type) [Field.{0} K] [IsAlgClosed K] [CharZero K] [Algebra V K
   -- annihilator of `1 ⊗ s`. Translation extends a tangent vector at `c` to a derivation of `R`,
   -- which must vanish at `c`; by Nakayama `ker c` is then killed by some `b` with `c b ≠ 0`, so
   -- `1 ⊗ s ∉ ker c`.
-  have h_ann : Ideal.torsionOf (K ⊗[V] S) (K ⊗[V] S) (includeRight s) ≠ ⊤ := by
-    simpa using (includeRight_injective (FaithfulSMul.algebraMap_injective V K)).ne hs
   obtain ⟨c, hc⟩ : ∃ c : K ⊗[V] S →ₐ[K] K,
       Ideal.torsionOf (K ⊗[V] S) (K ⊗[V] S) (includeRight s) ≤ RingHom.ker c :=
-    nullstellensatz_exists_le_ker h_ann
-  have no_tangent (v : K ⊗[V] S →ₐ[K] K[ε]) (hv : ∀ r : K ⊗[V] S, (v r).fst = c r)
-      (f : K ⊗[V] S) : (v f).snd = 0 := by
+    nullstellensatz_exists_le_ker <| by
+      simpa using (includeRight_injective (FaithfulSMul.algebraMap_injective V K)).ne hs
+  refine ⟨(AlgHom.liftEquiv ..).symm c, fun hcs ↦ ?_⟩
+  obtain ⟨b, hb, hcb⟩ : ∃ b ∈ (⊥ : Ideal (K ⊗[V] S)).colon (RingHom.ker c), c b ≠ 0 := by
+    refine exists_mem_colon_of_tangent (x := c) rfl bot_le fun v hv _ f ↦ ?_
     -- `K`-algebra maps `R → R[ε]` are the `R[ε]`-points of `Spec S`.
     let pt : (K ⊗[V] S →ₐ[K] (K ⊗[V] S)[ε]) ≃ (specOver V (K ⊗[V] S)[ε] ⟶ specOver V S) :=
       (AlgHom.liftEquiv ..).symm.trans (.ofBijective _ map_bijective)
@@ -122,20 +122,11 @@ lemma cartier (K : Type) [Field.{0} K] [IsAlgClosed K] [CharZero K] [Algebra V K
     simp +zetaDelta [sub_eq_zero_of_eq, cancel_mono, map_bijective.injective.eq_iff,
       AlgHom.ext_iff, hv, -TensorProduct.algebraMap_apply, map_comp_assoc, algebraMap_eq_inl',
       lift_apply_apply, AddGrpObj.comp_sub, comp_add] at h_mod_ε h_along_μ
-    have h_fst : ∀ x : S, (ρ (1 ⊗ₜ[V] x)).fst = 1 ⊗ₜ[V] x := h_mod_ε
-    have h_at_c : ∀ x : S, inl (c (ρ (1 ⊗ₜ[V] x)).fst) + inl (c (ρ (1 ⊗ₜ[V] x)).snd) * ε =
-        inl (c (1 ⊗ₜ[V] x)) + inl (v (1 ⊗ₜ[V] x)).snd * ε := h_along_μ
-    -- `ι` is a monomorphism, so these are identities on the elements `1 ⊗ x`: `ρ` is a section of
-    -- `R[ε] → R`, and its value at `c` is `v`.
-    have h_section : (fstHom ..).comp ρ = 1 := ext_ring (AlgHom.ext h_fst)
+    -- `ι` is a monomorphism, so `ρ` is a section of `R[ε] → R` and its value at `c` is `v`.
     have hv_eq : v = μ.comp ρ := ext_ring (AlgHom.ext fun x ↦ by
-      simp [μ, h_at_c, hv, TrivSqZeroExt.ext_iff, lift_apply_apply, algebraMap_eq_inl'])
-    -- `(v f).snd = c (ρ f).snd`, as `v = μ ∘ ρ`
-    simpa [hv_eq, μ, lift_apply_apply, algebraMap_eq_inl'] using
-      point_snd_eq_zero_of_section c ρ (AlgHom.congr_fun h_section) f
-  refine ⟨(AlgHom.liftEquiv ..).symm c, fun hcs ↦ ?_⟩
-  obtain ⟨b, hb, hcb⟩ : ∃ b ∈ (⊥ : Ideal (K ⊗[V] S)).colon (RingHom.ker c), c b ≠ 0 :=
-    exists_mem_colon_of_tangent (x := c) rfl bot_le fun v hv _ ↦ no_tangent v hv
+      simp [μ, h_along_μ, hv, TrivSqZeroExt.ext_iff, lift_apply_apply, algebraMap_eq_inl'])
+    simpa [hv_eq, μ, lift_apply_apply, algebraMap_eq_inl'] using point_snd_eq_zero_of_section c ρ
+      (AlgHom.congr_fun (ext_ring (AlgHom.ext h_mod_ε) : (fstHom ..).comp ρ = 1)) f
   -- If `1 ⊗ s ∈ ker c`, then `b` kills it, so `b` lies in its annihilator and `c b = 0`.
   exact hcb (hc ((Ideal.mem_torsionOf_iff _ _).mpr
     ((Submodule.mem_bot _).mp (Submodule.mem_colon.mp hb (includeRight s) hcs))))
