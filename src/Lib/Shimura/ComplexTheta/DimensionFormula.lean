@@ -609,11 +609,8 @@ lemma IsAppellHumbert.schur_lemma {Q : End ℂ (B.thetaSpace χ)}
 /-- For Appell–Humbert data with positive Riemann form, some positive integer `N` multiplies every
 vector of the dual lattice into `L`. -/
 lemma IsAppellHumbert.exists_nsmul_mem_of_mem_dualLattice :
-    ∃ N ≠ (0 : ℕ), ∀ a ∈ B.dualLattice, N • a ∈ L := by
-  -- Take for `N` the index of `L` in its dual, which is the square of a positive dimension.
-  refine ⟨L.toAddSubgroup.relIndex B.dualLattice.toAddSubgroup, ?_,
-    fun a ha ↦ L.toAddSubgroup.nsmul_relIndex_mem ha⟩
-  simpa [← hB.finrank_thetaSpace_sq] using hB.finrank_thetaSpace_pos.ne'
+    ∃ N ≠ (0 : ℕ), ∀ a ∈ B.dualLattice, N • a ∈ L :=
+  ⟨_, by nlinarith [hB.finrank_sq_eq_relIndex], fun _ ↦ (L.toAddSubgroup.nsmul_relIndex_mem ·)⟩
 
 end New
 
