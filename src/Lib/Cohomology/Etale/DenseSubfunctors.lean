@@ -70,11 +70,7 @@ lemma mayer_vietoris_shortExact :
 U → Y is one. -/
 lemma isCohomEquiv_iff_range [hg : Mono g] (h : range g = U) :
     IsCohomEquiv F (freeAb.map g) ↔ IsCohomEquiv F (freeAb.map U.ι) := by
-  -- `g` is the isomorphism `toRange g` onto its range followed by the inclusion of the range
-  subst h
-  rw [show freeAb.map g = freeAb.map (toRange g) ≫ freeAb.map (range g).ι by
-    rw [← Functor.map_comp, toRange_ι]]
-  exact comp_iff (of_isIso (freeAb.map (toRange g)))
+  grind [toRange_ι, comp_iff, of_isIso]
 
 namespace IsCohomDense
 
