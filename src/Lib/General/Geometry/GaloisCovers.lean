@@ -110,20 +110,12 @@ lemma New.exists_ringHom_complex_extend {D : Type*} {K : Type} [CommRing D] [Cou
     {f : D →+* K} {φ : D →+* ℂ} (hf : Function.Injective f) (hφ : Function.Injective φ)
     (h_le : #K ≤ #ℂ) :
     ∃ ψ : K →+* ℂ, ψ.comp f = φ := by
-  -- The algebraic closure `L` of `K(X_z : z ∈ ℂ)` contains `K` and has the cardinality of `ℂ`, so
-  -- some isomorphism `σ : ℂ ≃ L` is compatible with the two embeddings of the countable ring `D`.
-  let F : Type := FractionRing (MvPolynomial ℂ K)
-  let L : Type := AlgebraicClosure F
-  -- a fraction field has the cardinality of the ring, which is `max (max #ℂ #K) ℵ₀`
-  have hF : #F = #ℂ := by simp [F, aleph0_le_continuum, h_le.trans_eq mk_complex]
-  have h_card : #ℂ = #L := by
-    rw [← hF]
-    refine le_antisymm (by simpa using mk_le_of_module F L) ?_
-    simpa [hF, aleph0_le_continuum] using Algebra.IsAlgebraic.cardinalMk_le_max F L
-  obtain ⟨σ, hσ⟩ := exists_ringEquiv_extend h_card φ ((algebraMap K L).comp f) hφ
-    ((algebraMap K L).injective.comp hf)
-  exact ⟨(σ.symm : L →+* ℂ).comp (algebraMap K L),
-    RingHom.ext fun a ↦ σ.symm_apply_eq.2 (hσ a).symm⟩
+  let F := FractionRing (MvPolynomial ℂ K)
+  let L := AlgebraicClosure F
+  rcases mk_le_of_module F L, Algebra.IsAlgebraic.cardinalMk_le_max F L
+  choose σ h using exists_ringEquiv_extend (by simp_all [F, le_antisymm_iff, aleph0_le_continuum])
+    φ (.comp (algebraMap K L) f) hφ (by simpa [RingHom.injective])
+  use .comp σ.symm (algebraMap K L), by ext; simp_all [eq_comm]
 
 end ComplexExtension
 
