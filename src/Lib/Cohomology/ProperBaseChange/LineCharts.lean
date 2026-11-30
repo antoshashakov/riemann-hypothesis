@@ -60,15 +60,9 @@ lemma eventually_mem_span_closure (f : ι → D) (z : D) (hz : z ∈ span A (ran
 /-- If `t` is the unit `τ` in `D = B[1 / t]`, then for every `x ∈ D` and all large enough integers
 `j`, the element `τ ^ j * x` is the image of an element of `B`. -/
 private lemma eventually_zpow_mul_mem_range (τ : Dˣ) (hτ : (t : D) = τ) (x : D) :
-    ∀ᶠ j : ℤ in atTop, IsInteger B (((τ ^ j : Dˣ) : D) * x) := by
-  -- Some `x * t ^ n` is an `a ∈ B`; for `j = n + m` take `a * t ^ m`.
-  obtain ⟨n, a, ha⟩ : ∃ (n : ℕ) (a : B), x * algebraMap B D t ^ n = algebraMap B D a :=
-    Away.surj t x
-  filter_upwards [mem_atTop (n : ℤ)] with j hj
-  obtain ⟨m, rfl⟩ : ∃ m : ℕ, (n : ℤ) + m = j := Int.le.dest hj
-  refine ⟨a * t ^ m, ?_⟩
-  show algebraMap B D (a * t ^ m) = ((τ ^ ((n : ℤ) + m) : Dˣ) : D) * x
-  simp [zpow_add, ← ha, hτ, mul_comm, mul_assoc]
+    ∀ᶠ j : ℤ in atTop, IsInteger B (((τ ^ j : Dˣ) : D) * x) :=
+  (Away.surj t x).elim fun n ⟨a, H⟩ ↦ .mono (mem_atTop ↑n) fun _ l ↦
+  (Int.le.dest l).imp' (a * t ^ ·) (by rintro _ ⟨⟩; simp [zpow_add]; grind)
 
 /-- For a unit `τ` of `D`, every element of the algebra `A[τ, τ⁻¹]` is an `A`-combination of
 integer powers of `τ`. -/
