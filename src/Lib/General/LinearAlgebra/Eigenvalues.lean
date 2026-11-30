@@ -47,16 +47,9 @@ the product of q(−x) over the roots x of the characteristic polynomial of A, c
 multiplicity. -/
 lemma det_aeval_neg_eq_prod_roots (q : k[X]) :
     (aeval (-A) q).det = (A.charpoly.roots.map fun a : k ↦ q.eval (-a)).prod := by
-  -- `q` is a product of constants and of factors `X + C a`; both sides are multiplicative in `q`.
-  have hq : q ∈ Submonoid.closure ({C a | a : k} ∪ {X + C a | a : k}) := splits q
-  refine Submonoid.closure_induction_left ?_ ?_ hq
-  · simp
-  · rintro _ (⟨a, rfl⟩ | ⟨a, rfl⟩) r - hr
-    · -- A constant `a` contributes `a ^ card n` to both sides.
-      simp [hr, card_roots_eq_natDegree, algebraMap]
-    · -- `X + C a` contributes `det (a - A)`, the value at `a` of the characteristic polynomial.
-      simp [hr, ← (splits _).eval_eq_prod_roots_of_monic, charpoly_monic, neg_add_eq_sub,
-        eval_charpoly, algebraMap]
+  refine Submonoid.closure_induction_left ?_ ?_ (splits q) <;> simp_all [or_imp,
+  forall_and, ← (splits _).eval_eq_prod_roots_of_monic, charpoly_monic, card_roots_eq_natDegree,
+  neg_add_eq_sub, eval_charpoly, algebraMap]
 
 /-- Over an algebraically closed field, the trace of A^m is the sum of the m-th powers of the
 roots of the characteristic polynomial of A, counted with multiplicity. -/
