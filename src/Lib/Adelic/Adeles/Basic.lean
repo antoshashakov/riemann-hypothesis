@@ -144,8 +144,7 @@ def uniformizer : (adicCompletion E w)ˣ :=
   Units.mk0 (w.valuedAdicCompletion_surjective E (exp (-1))).choose (by grind [exp_pos])
 
 /-- The chosen uniformiser at w has valuation exp (-1), the largest value less than 1. -/
-@[simp] lemma v_uniformizer : v (uniformizer w).val = exp (-1) := by
-  simpa [uniformizer] using (w.valuedAdicCompletion_surjective E (exp (-1))).choose_spec
+@[simp] lemma v_uniformizer : v (uniformizer w).val = exp (-1) := by grind [uniformizer, Units.mk0]
 
 /-- The ring homomorphism sending a finite adele to its component in E_w. -/
 def evalAt : 𝔸f E →+* LocField w := evalRingHom (fun v ↦ LocField v) w
