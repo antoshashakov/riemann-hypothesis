@@ -137,11 +137,7 @@ variable {E n : Type} {M : Type} [Field E] [New.CMType E] [Fintype n]
 lemma New.coeff_heckePoly {R : Type} [CommRing R] (q N : ℕ) (t : ℕ → R) (j : ℕ) :
     (heckePoly q N t).coeff j =
       (if j ≤ N then (-1) ^ (N - j) * q ^ (N - j).choose 2 else 0 : ℤ) * t (N - j) := by
-  rw [heckePoly, finsetSum_coeff]
-  simp_rw [coeff_C_mul_X_pow]
-  push_cast
-  -- Only the term of index `N - j` can have degree `j`.
-  grind [sum_eq_single (N - j)]
+  simp [heckePoly, -map_mul]; grind [sum_eq_single (N - j)]
 
 /-- Let `f ≠ 0` be a function on the finite adelic unitary group `Gf E n`, and let `P` be its Hecke
 polynomial at the split place `w` (`New.HasHeckePolyAt`). Then `P` is monic of degree
@@ -159,16 +155,9 @@ lemma New.HasHeckePolyAt.isMonicOfDegree [DecidableEq n] {f : Gf E n → M → �
 /-- The jumps of a weight at an embedding are distinct: the multiset `jumps κ N σ` has no
 repetition. -/
 lemma New.Weight.nodup_jumps {E : Type} [Field E] [CMType E] (κ : Weight E) (N : ℕ) (σ : E →+* ℂ) :
-    (jumps κ N σ).Nodup := by
-  -- `jumps κ N σ` is the image of `range N`; the map is injective since, for `i < j`, the jumps of
-  -- index `i` and `j` differ.
-  rw [jumps]
-  refine (Multiset.nodup_range N).map (Function.Injective.of_lt_imp_ne fun i j hij ↦ ?_)
-  -- For `i < j` the sum over `Ioo j N` is at most the sum over `Ioo i N`, while `N - 1 - j` is
-  -- smaller than `N - 1 - i` in `ℤ`.
-  have h_sum : ∑ h ∈ Ioo j N, κ.1 (.mk σ) h ≤ ∑ h ∈ Ioo i N, κ.1 (.mk σ) h :=
-    sum_le_sum_of_subset (Ioo_subset_Ioo hij.le le_rfl)
-  grind
+    (jumps κ N σ).Nodup :=
+  .map (.of_lt_imp_ne fun i j
+  h ↦ by grind [sum_mono_set (κ.1 (.mk σ)) (Finset.Ioo_subset_Ioo h.le N.le_refl)]) List.nodup_range
 
 end HeckePolyMonic
 
