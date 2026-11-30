@@ -548,12 +548,10 @@ lemma exists_dvd_pow_card_of_sections {O S B J : Type*} [CommRing O] [CommRing S
     · obtain ⟨a, ha⟩ := not_forall.mp hj
       exact ⟨algebraMap O S (θ j a) - a, by simp, (hχ _ (by simpa [sub_eq_zero] using ha)).dvd⟩
   choose f hf_zero hf_dvd using h_factor
-  refine ⟨∏ j, f j, fun j ↦ ?_, ?_⟩
-  · exact (map_prod (θ j) f univ).trans (prod_eq_zero (mem_univ j) (hf_zero j))
-  · calc χ (∏ j, f j) = ∏ j, χ (f j) := map_prod χ f univ
-      _ ∣ ∏ j, if ∀ a : S, algebraMap O k (θ j a) = o a then g else 1 :=
-        univ.prod_dvd_prod_of_dvd _ _ fun j _ ↦ hf_dvd j
-      _ = _ := by simp [prod_ite, Fintype.card_subtype]
+  refine ⟨∏ j, f j, fun j ↦ (map_prod (θ j) f univ).trans (prod_eq_zero (mem_univ j) (hf_zero j)),
+    ?_⟩
+  rw [map_prod]
+  simpa [prod_ite, Fintype.card_subtype] using univ.prod_dvd_prod_of_dvd _ _ fun j _ ↦ hf_dvd j
 
 /-- Density of the torsion sections, read on functions on `Spec S`. Let each section
 `e.torsionPoint (κ i)` factor through the closed immersion `ι : Spec S ⟶ y.groupScheme` as the point
@@ -660,10 +658,8 @@ lemma exists_isLocalEquation_pow_sectionCount (e : y.FullLevelStructure)
   -- `o T - T` read on `z`.
   algebraize [φ]
   -- if `β = b` then `star β = b` too, against coprimality
-  have h_ne : D.β - b ≠ 0 := by
-    intro h_eq
-    have h_star : star D.β - b = 0 := by simp [sub_eq_zero.mp h_eq]
-    exact not_isCoprime_zero_zero (by rwa [h_eq, h_star] at h_coprime)
+  have h_ne : D.β - b ≠ 0 := fun h_eq ↦ not_isCoprime_zero_zero
+    (by rwa [h_eq, show star D.β - b = 0 by simp [sub_eq_zero.mp h_eq]] at h_coprime)
   have h_isog : IsIsogeny ((D.β - b) ^ (M + 1) • 𝟙 y.groupScheme) :=
     y.isIsogeny_smul_id (pow_ne_zero (M + 1) h_ne)
   obtain ⟨S, ι, hS_finite, hS_flat, hι_closed, ι_ker, ι_lift⟩ :=
@@ -682,10 +678,9 @@ lemma exists_isLocalEquation_pow_sectionCount (e : y.FullLevelStructure)
   refine ⟨t, by simp [t, o], fun J c c_inj c_mem ↦ ?_⟩
   -- The sections `e.torsionPoint (c i)` lie in `Spec S`; they are the distinct algebra maps `θ i`.
   have h_sections (i : J) :
-      ∃ θ : S →ₐ[V] V, Spec.map (ofHom θ) ≫ ι.left = (e.torsionPoint (c i)).left := by
-    have h_killed : (D.β - b) ^ (M + 1) • c i = 0 := by
-      rw [pow_succ, mul_smul, (mem_torsionBySet_iff _ _).mp (c_mem i) ⟨_, hb⟩, smul_zero]
-    exact exists_spec_map_comp_eq_torsionPoint_of_smul_eq_zero e ι_lift h_killed
+      ∃ θ : S →ₐ[V] V, Spec.map (ofHom θ) ≫ ι.left = (e.torsionPoint (c i)).left :=
+    exists_spec_map_comp_eq_torsionPoint_of_smul_eq_zero e ι_lift (by
+      rw [pow_succ, mul_smul, (mem_torsionBySet_iff _ _).mp (c_mem i) ⟨_, hb⟩, smul_zero])
   choose θ hθ using h_sections
   have θ_inj : θ.Injective := fun i j h_eq ↦
     c_inj (e.injective (by simp [← hθ, h_eq, OverMorphism.ext_iff]))
