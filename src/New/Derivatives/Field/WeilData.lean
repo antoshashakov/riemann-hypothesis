@@ -213,17 +213,9 @@ lemma valuation_map_relDifferentGen (f : 𝓞 (P.E s) →+* 𝓞 (P.E s)) (hf : 
     (w : FinPlace (P.E s)) :
     w.valuation (P.E s) (f (P.relDifferentGen s)).val =
       w.valuation (P.E s) (P.relDifferentGen s).val := by
-  -- `f ζ` is again a primitive `q₁`-th root of unity, so `f relDifferentGen` and `relDifferentGen`
-  -- both generate the different of `E / K`.
-  have h_map : f (P.relDifferentGen s) =
-      (cyclotomic (P.q₁ s) (𝓞 (P.E s))).derivative.eval (f (P.zetaInt s)) := by
-    simp [← eval_map_apply, ← derivative_map]
-  have h_span : span {f (P.relDifferentGen s)} = span {P.relDifferentGen s} := by
-    rw [h_map, ← differentIdeal_eq_span_derivative_cyclotomic
-      (isPrimitiveRoot_zetaInt.map_of_injective hf),
-      differentIdeal_eq_span_relDifferentGen]
-  simp only [coe_eq_algebraMap, valuation_of_algebraMap, intValuation_def, ← span_singleton_eq_bot,
-    h_span]
+  simp [↓valuation_of_algebraMap, intValuation_def,
+  ← span_singleton_eq_bot, ← eval_map_apply, ← derivative_map, relDifferent_spec,
+  isPrimitiveRoot_zetaInt.map_of_injective hf, isPrimitiveRoot_zetaInt]
 
 /-- The generator `relDifferentGen` of the different of `E/K` has the same valuation at a finite
 place `w` and at its conjugate `w̄`. -/
