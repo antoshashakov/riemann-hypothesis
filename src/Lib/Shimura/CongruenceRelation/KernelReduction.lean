@@ -400,11 +400,8 @@ lemma IsLieLine.exists_detects_tangent {R : Type} [CommRing R] [Algebra R k]
     specOver.map_bijective.surjective.exists.mp
       (h_lift (L 1 + p) (by simp [p, hL.smul_apply, hd, h_tors]))
   -- `T` is any function with nonzero derivative along `v₀`, if there is one
-  obtain ⟨T, hT⟩ : ∃ T : S, (v₀ T).snd = 0 → ∀ a : S, (v₀ a).snd = 0 := by
-    by_cases h_all : ∀ a : S, (v₀ a).snd = 0
-    · exact ⟨0, fun _ ↦ h_all⟩
-    · obtain ⟨T, hT_ne⟩ := not_forall.mp h_all
-      exact ⟨T, fun hT_zero ↦ absurd hT_zero hT_ne⟩
+  obtain ⟨T, hT⟩ : ∃ T : S, (v₀ T).snd = 0 → ∀ a : S, (v₀ a).snd = 0 :=
+    (em _).elim (fun h ↦ ⟨0, fun _ ↦ h⟩) fun h ↦ (not_forall.mp h).imp fun _ h h' ↦ (h h').elim
   refine ⟨T, fun v hv hvT a ↦ ?_⟩
   -- As `c * (star β - b) = 1` on points of `Spec S`, `v - p = L m` for some `m`: `v = m • v₀`.
   -- (The calls below leave out `Spec.map_comp`: with `← Spec.map_comp_assoc` it makes simp loop.)
@@ -414,22 +411,15 @@ lemma IsLieLine.exists_detects_tangent {R : Type} [CommRing R] [Algebra R k]
       sub_eq_zero_of_eq, -Spec.map_comp]
   obtain ⟨m, hm⟩ := hL.exists_smul_eq (c • (specOver.map v ≫ ι - p)) h_tangent
   -- With `σ` the substitution `ε ↦ m ε`, `hm` says `(1 - r d) • (v - p) + σ ≫ p = σ ≫ v₀` on `ι`.
-  have h_v_eq : (1 - r * d) • (specOver.map v ≫ ι - p) +
-        specOver.map ((TrivSqZeroExt.map (m • LinearMap.id)).restrictScalars R) ≫ p =
-      specOver.map ((TrivSqZeroExt.map (m • LinearMap.id)).restrictScalars R) ≫
-        specOver.map v₀ ≫ ι := by
-    rw [← hL.scale_comp, smul_smul, mul_comm, eq_sub_of_add_eq' hc, ← add_left_inj, ← comp_add,
-      ← hv₀] at hm
-    exact hm
+  rw [← hL.scale_comp, smul_smul, mul_comm, eq_sub_of_add_eq' hc, ← add_left_inj, ← comp_add,
+    ← hv₀] at hm
   have h_scale : ∀ a : S, (v a).fst = (v₀ a).fst ∧ (v a).snd = m * (v₀ a).snd := by
     simpa [sub_smul, mul_smul, smul_sub, h_tors, p, sub_add, specOver.map, OverMorphism.ext_iff,
       cancel_mono, Spec.map_inj, CommRingCat.hom_ext_iff, RingHom.ext_iff, TrivSqZeroExt.ext_iff,
-      ← Spec.map_comp_assoc, sub_eq_zero_of_eq, -Spec.map_comp] using h_v_eq
+      ← Spec.map_comp_assoc, sub_eq_zero_of_eq, -Spec.map_comp] using hm
   -- `m * (v₀ T).snd = 0`, so either `m = 0` or `v₀` is the zero tangent vector
-  obtain ⟨-, hT_snd⟩ := h_scale T
-  obtain ⟨-, ha_snd⟩ := h_scale a
-  rw [hT_snd, mul_eq_zero] at hvT
-  rw [ha_snd, mul_eq_zero]
+  rw [(h_scale T).2, mul_eq_zero] at hvT
+  rw [(h_scale a).2, mul_eq_zero]
   exact hvT.imp_right fun h ↦ hT h a
 
 /-- Let `y` be an object over a local ring `R`, and let `ρ : 𝓞 E → k` be `y.baseHom` followed by
