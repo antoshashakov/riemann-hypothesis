@@ -118,16 +118,8 @@ abbrev IsValuationPair : Prop :=
 /-- A valuation subring `O` of a field `F` satisfies `New.IsValuationPair`: of two elements of `F`
 one is an `O`-multiple of the other. -/
 lemma isValuationPair_valuationSubring {F : Type*} [Field F] (O : ValuationSubring F) :
-    IsValuationPair O.toSubring := by
-  intro a b
-  suffices ∃ e : F, e * e = e ∧ (∃ y ∈ O, a = (a - e * (a - b)) * y) ∧ e ∈ O ∧
-      ∃ y ∈ O, b = (a - e * (a - b)) * y by simpa
-  -- one of `a`, `b` divides the other; the idempotent `1` picks `b`, the idempotent `0` picks `a`
-  have h_dvd : (∃ y ∈ O, a = b * y) ∨ ∃ y ∈ O, b = a * y := by
-    grind [O.mem_or_inv_mem (a / b), O.zero_mem]
-  rcases h_dvd with ⟨y, hy, rfl⟩ | ⟨y, hy, rfl⟩
-  · exact ⟨1, one_mul 1, ⟨y, hy, by ring⟩, O.one_mem, 1, O.one_mem, by ring⟩
-  · exact ⟨0, zero_mul 0, ⟨1, O.one_mem, by ring⟩, O.zero_mem, y, hy, by ring⟩
+    IsValuationPair O.toSubring :=
+  (by simp; grind [O.mem_or_inv_mem <| · / ·, O.zero_mem, O.one_mem])
 
 /-- If `R ⊆ A` satisfies `New.IsValuationPair`, so does `R` as a subring of itself. -/
 lemma IsValuationPair.top : IsValuationPair R → IsValuationPair (⊤ : Subring R) := by
