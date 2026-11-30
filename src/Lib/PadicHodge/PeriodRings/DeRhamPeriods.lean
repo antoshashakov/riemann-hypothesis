@@ -55,20 +55,13 @@ variable {p : ℕ} [ThePrime p]
 
 @[simp]
 lemma iterate_frobEnd_teichmuller (x : OFlat) (n : ℕ) :
-    frobEnd^[n] (teichmuller p x) = teichmuller p x ^ p ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih => simp [ih, pow_succ, pow_mul]
+    frobEnd^[n] (teichmuller p x) = teichmuller p x ^ p ^ n := by induction n <;> simp_all; ring
 
 /-- If `ξ` divides `x - y` in `A_inf`, then `x ^ p ^ m - y ^ p ^ m` lies in the `m`-th power of the
 ideal `(p, ξ)`. -/
 lemma pow_p_pow_sub_mem_of_xi_dvd {x y : Ainf} (h_xi_dvd : xi ∣ x - y) (m : ℕ) :
-    x ^ p ^ m - y ^ p ^ m ∈ span {↑p, xi} ^ m := by
-  have h_mod : x ≡ y [SMOD span {(p : Ainf), xi}] :=
-    SModEq.sub_mem.mpr (mem_of_dvd _ h_xi_dvd (subset_span (by simp)))
-  have h_pow : x ^ p ^ m ≡ y ^ p ^ m [SMOD span {↑p, xi} ^ (m + 1)] :=
-    pow_pow_add_one (subset_span (by simp)) h_mod m
-  exact Ideal.pow_le_pow_right m.le_succ (SModEq.sub_mem.mp h_pow)
+    x ^ p ^ m - y ^ p ^ m ∈ span {↑p, xi} ^ m := Ideal.mul_le_left (SModEq.sub_mem.1
+    ((SModEq.sub_mem.2 (Ideal.mem_of_dvd _ h_xi_dvd (by bound))).pow_pow_add_one (by bound) _))
 
 /-- Let `g` be an element of the Galois group `G_p` and `χ(g)` in `ℤ_[p]ˣ` its cyclotomic
 character. Then `μ ^ 2` divides `g μ - χ(g) μ` in `A_inf`, where `μ = [ε] - 1`: the element `g`
