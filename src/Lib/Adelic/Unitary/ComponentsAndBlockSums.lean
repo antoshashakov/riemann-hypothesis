@@ -140,9 +140,7 @@ lemma Gf.mem_trivialOn : g ∈ trivialOn n S ↔ ∀ w ∈ S, g.atPlace w = 1 :=
 
 /-- By unitarity, the component at `w̄` is `1` if and only if the component at `w` is. -/
 lemma Gf.atPlace_star_eq_one_iff : g.atPlace (star w) = 1 ↔ g.atPlace w = 1 := by
-  have h_imp (u v : FinPlace E) (huv : star u = v) (hu : g.atPlace u = 1) : g.atPlace v = 1 :=
-    Units.ext (by simp [atPlace_star huv, hu])
-  exact ⟨h_imp (star w) w (star_star w), h_imp w (star w) rfl⟩
+  aesop (add safe Units.ext, simp [(atPlace_star (star_star w)), atPlace_star])
 
 lemma Gf.supportedOn_mono {T : Set (FinPlace E)} (hST : S ⊆ T) :
     supportedOn n S ≤ supportedOn n T := by
