@@ -52,14 +52,9 @@ variable {n : Type _} [Fintype n] [DecidableEq n]
 raises `o ⬝ᵥ b` by at least `|b i - b (w i)|`, for every `i`. -/
 theorem dotProduct_add_gain_le_comp_perm (o b : n → ℤ) (ho : ∀ i j : n, b j < b i → o i < o j)
     (w : Perm n) (i : n) : o ⬝ᵥ b + |b i - b (w i)| ≤ o ⬝ᵥ b ∘ w := by
-  -- Moving `o i` by `± 1` keeps `o` antivarying with `b`, so the rearrangement inequality applies
-  -- to the moved vector; the extra terms give `± (b i - b (w i))`.
-  have rearr (c : ℤ) (hc : c = 1 ∨ c = -1) :
-      (o + Pi.single i c) ⬝ᵥ b ≤ (o + Pi.single i c) ⬝ᵥ b ∘ w :=
-    Antivary.sum_mul_le_sum_mul_comp_perm fun x y hxy ↦ by grind [ho y x hxy, Pi.add_apply]
-  have up : o ⬝ᵥ b + b i ≤ o ⬝ᵥ b ∘ w + b (w i) := by simpa using rearr 1 (.inl rfl)
-  have down : o ⬝ᵥ b + -b i ≤ o ⬝ᵥ b ∘ w + -b (w i) := by simpa using rearr (-1) (.inr rfl)
-  grind
+  have p s : (o + Pi.single i (cond s 1 (-1))) ⬝ᵥ b ≤ _ ⬝ᵥ b ∘ w :=
+    Antivary.sum_mul_le_sum_mul_comp_perm fun x y z ↦ by grind [ho y x z, Pi.add_apply]
+  simp_all; grind
 
 /-- Antisymmetrising the alternant over the Weyl group of `K` (the permutations that fix the signs
 `ε`) gives the alternant over all permutations, as many times as that group has elements. -/
