@@ -91,15 +91,9 @@ lemma SiegelWeil.blockEmb_mem_Gamma_iff (hs : (1 : n → ℤˣ) ∘ e = (1 : n�
 /-- The block diagonal embedding `blockEmb hs` of `G E s₁ × G E s₂` into `G E s` is a closed
 embedding. -/
 @[fun_prop]
-lemma G.isClosedEmbedding_blockEmb : Topology.IsClosedEmbedding (blockEmb (E := E) hs) := by
-  -- Reindexing along `e` has the continuous left inverse `reindex e.symm hs`, so it is a closed
-  -- embedding; so is the block sum.
-  have h_signs : (s₁ ⊕ᵥ s₂) ∘ e.symm = s := by simp [← hs, comp_assoc]
-  have h_reindex : Topology.IsClosedEmbedding (reindex (E := E) e.symm hs).symm :=
-    (reindex e.symm hs).toEquiv.right_inv.isClosedEmbedding (continuous_reindex e.symm hs)
-      (continuous_reindex e h_signs)
-  have h_sum : Topology.IsClosedEmbedding (sum : G E s₁ × G E s₂ →* G E (s₁ ⊕ᵥ s₂)) := by fun_prop
-  exact h_reindex.comp h_sum
+lemma G.isClosedEmbedding_blockEmb : Topology.IsClosedEmbedding (blockEmb (E :=
+  E) hs) := ((reindex _ hs).1.4.isClosedEmbedding
+    (continuous_reindex ..) (continuous_reindex e (hs ▸ by grind))).comp (by fun_prop)
 
 variable [WeilData E]
 
@@ -316,14 +310,9 @@ lemma beta_phi :
 omit [RingHomIsometric σ] in
 /-- A change of coordinates keeps the vacuum function: e(φx) = e(x) for e = `New.vacuumFn`. -/
 lemma vacuumFn_apply : ∀ x : n → 𝔸 E, vacuumFn (D.φ x) = vacuumFn x := by
-  -- `D.finEquiv` keeps the lattice and changes the sign of `x*x`, so it conjugates the finite
-  -- vacuum, which is real.
-  have h_fin (x : n → 𝔸f E) : stdLattice.finVac (D.finEquiv x) = stdLattice.finVac x := by
-    rw [← isVacuum_finVac.conj_apply x]
-    aesop (add simp [stdLattice.finVac, dot_finEquiv, finEquiv_mem, inv_eq_conj,
-      AddChar.map_neg_eq_inv])
-  simp [reindex_equiv (adelicSum E s).equiv, OrthogonalSum.vac_equiv, apply_adelicSum,
-    vac_realEquiv, h_fin]
+  simpa [reindex_equiv (adelicSum E s).equiv, OrthogonalSum.vac_equiv, apply_adelicSum,
+    vac_realEquiv] using fun _ x ↦ isVacuum_finVac.4 x ▸ by aesop (add simp [stdLattice.finVac,
+    dot_finEquiv, finEquiv_mem, Complex.inv_eq_conj, AddChar.map_neg_eq_inv])
 
 omit [RingHomIsometric σ] in
 lemma apply_finVec (x : n → 𝔸f E) : D.φ (finVec x) = finVec (D.finEquiv x) := by
