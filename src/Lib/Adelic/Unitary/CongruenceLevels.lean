@@ -164,13 +164,8 @@ omit [IsCMField E] in
 /-- For a nonzero integer a, the congruence subgroup of GL_n of the finite adeles of level aÔ is
 open. -/
 lemma Variety.isOpen_congruenceGL_span (ha_ne : a ≠ 0) :
-    (congruenceGL (Ô E ∙ (a : 𝔸f E)) (id : n → n)).IsOpen := by
-  refine isOpen_congruenceGL isOpen_Ô ?_
-  -- `a Ô` is the image of the open set `Ô` under multiplication by the unit `a` of `𝔸f E`.
-  have h_image : ((Ô E ∙ (a : 𝔸f E) : Submodule (Ô E) (𝔸f E)) : Set (𝔸f E)) =
-      (fun x : 𝔸f E ↦ (a : 𝔸f E) • x) '' (Ô E : Set (𝔸f E)) := by aesop
-  rw [h_image]
-  exact (isUnit_algebraMap_finAdele ha_ne).isOpenMap_smul _ (isOpen_Ô (E := E))
+    (congruenceGL (Ô E ∙ (a : 𝔸f E)) (id : n → n)).IsOpen := isOpen_congruenceGL isOpen_Ô
+  (Eq.subst (by aesop) ((isUnit_algebraMap_finAdele ha_ne).isOpenMap_smul _ isOpen_Ô))
 
 lemma isOpen_principalLevel (ha_ne : a ≠ 0) : (principalLevel n a).IsOpen := by
   rw [principalLevel, copy_eq]
