@@ -1055,11 +1055,7 @@ the function x ↦ θ(ϱ(x)f)·conj(θ(ϱ(x)f')), whose Fourier coefficients, su
 ⟨f', ϱ(γ)f⟩. -/
 lemma hasSum_dataInner :
     HasSum (fun γ : n → E ↦ V.dataInner f' (V.ϱ (V.vecAtPoint γ) f)) (V.θ f * conj (V.θ f')) := by
-  -- This is the summation formula `hasSum_modelInner`, whose constant (the mean for the vacuum) is
-  -- `1`.
-  obtain ⟨h_inv, h_mean⟩ := V.isThetaFunctional_rawTheta
-  rw [theta_eq_rawTheta]
-  exact (h_inv.hasSum_modelInner h_inv h_mean f' f).congr_fun fun _ ↦ (one_mul _).symm
+  simpa [θ] using! V.isThetaFunctional_rawTheta.elim (·.hasSum_modelInner ‹_›) _ f
 
 end New.Space
 
