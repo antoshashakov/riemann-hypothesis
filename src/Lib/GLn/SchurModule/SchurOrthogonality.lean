@@ -161,10 +161,8 @@ omit [DecidableEq Φ] in
 complex evaluation vector of weight `κ` at the array whose block `w` has entry 1 in row `a` exactly
 at column `#{j : l w j > l w a}`, and 0 elsewhere. This highest vector has real (integer)
 coordinates: it is its own complex conjugate. -/
-lemma star_highestVector : star (highestVector κ l) = highestVector κ l := by
-  refine (star_weylEval _).trans ?_
-  rcongr
-  simp [permArray]
+lemma star_highestVector : star (highestVector κ l) = highestVector κ l :=
+  (star_weylEval _).trans (by rcongr; simp [permArray])
 
 /-- The form `gramForm` is hermitian: swapping the arguments conjugates the value. -/
 lemma conj_gramForm (ξ η : WeylIndex n κ → ℂ) : conj (gramForm ξ η) = gramForm η ξ :=
