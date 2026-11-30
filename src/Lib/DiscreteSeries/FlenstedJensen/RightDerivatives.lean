@@ -82,10 +82,8 @@ theorem expU_zero : expU (0 : unitaryLie J) = (1 : U J) := by ext; simp
 theorem U.continuous_mat : Continuous fun g : U J ↦ (g.val.val : Matrix n n ℂ) := by fun_prop
 
 @[fun_prop]
-theorem continuous_expU [IsHermitianInvolution J] : Continuous (expU (J := J)) := by
-  -- The topology of `U J` is induced from the matrices, where `exp` is continuous.
-  let : NormedAlgebra ℚ (Matrix n n ℂ) := .restrictScalars ℚ ℂ _
-  exact continuous_U_iff_matrix.2 (exp_continuous.comp continuous_subtype_val)
+theorem continuous_expU [IsHermitianInvolution J] : Continuous (expU (J := J)) :=
+  continuous_U_iff_matrix.2 ((@exp_continuous _ _ (.restrictScalars ℚ ℂ _) _).comp (by fun_prop))
 
 /-- For `g` in the unitary group `U J` and `Y` in its Lie algebra, the matrix of the curve
 `s ↦ g exp(s Y)` has derivative `g exp(t Y) Y` at `t`. -/
